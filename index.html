@@ -19,6 +19,7 @@ button,input,select{font:inherit;color:inherit}
 a{color:var(--cyan)}
 .px{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(8,10,20,.35)}
 #map{position:fixed;inset:0;background:#eadfc6}
+#haze{position:fixed;left:0;right:0;top:0;height:46%;pointer-events:none;background:linear-gradient(var(--sky),var(--fog) 34%,transparent)}
 #shield{position:fixed;inset:0;display:none}
 body.live:not(.free) #shield{display:block}
 #attr{position:fixed;left:0;right:0;bottom:0;padding:3px 6px calc(3px + var(--sb));font-size:11px;line-height:1.2;text-align:center;background:rgba(16,19,31,.78);color:var(--mut);z-index:3}
@@ -42,20 +43,23 @@ body.live #top,body.live #home{display:none}
 .dest{display:flex;align-items:center;gap:10px;width:100%;border-radius:12px;background:var(--deep);padding:11px 14px;text-align:left;cursor:pointer}
 .dest .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .dest small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+#nav{display:flex;gap:4px;margin-top:8px}
+#nav button{flex:1;border:0;background:none;color:var(--mut);font-size:13px;font-weight:600;padding:7px 0 2px;border-radius:10px;cursor:pointer}
+#nav button:active{background:var(--in)}
+#nav svg{display:block;width:23px;height:23px;margin:0 auto 3px;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .x{border:0;background:none;font-weight:700;font-size:18px;color:var(--mut);padding:6px 10px;cursor:pointer}
 
 #live{display:none}
 body.live #live{display:block}
 #hud{position:fixed;top:calc(12px + var(--st));left:12px;right:12px;padding:14px 16px;z-index:4;max-width:560px;margin:0 auto;transition:background .3s,border-color .3s}
-#hud .lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:17px}
-#hud .lbl .r{color:var(--mut);font-size:14px;font-weight:500}
-#hud .big{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 9px}
+.lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:17px}
+.lbl .r{color:var(--mut);font-size:14px;font-weight:500;text-align:right}
+#hud .big{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0 2px}
 /* 8-bit só aqui: placar e multiplicador */
 #score{font:400 34px/1 var(--px);letter-spacing:-1px;color:var(--dim)}
 #mult{font:400 13px/1 var(--px);color:#332500;background:var(--yellow);padding:8px 7px 7px 9px;visibility:hidden}
 #hud.count #mult.on{visibility:visible}
-#hudSub{min-height:22px;color:var(--mut)}
-#sniffBar{height:5px;margin-top:9px;border-radius:3px;background:var(--in);overflow:hidden;visibility:hidden}
+#sniffBar{position:absolute;left:18px;right:18px;bottom:5px;height:3px;border-radius:3px;background:var(--in);overflow:hidden;visibility:hidden}
 #sniffBar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .4s linear}
 #hud.sniff #sniffBar{visibility:visible}
 #hud.sniff #state{color:var(--yellow)}
@@ -66,10 +70,10 @@ body.live #live{display:block}
 #hud.has #score{color:var(--cream)}
 #hud.count #score{color:var(--yellow)}
 #foot{position:fixed;left:12px;right:12px;bottom:calc(30px + var(--sb));padding:13px 16px;z-index:4;max-width:560px;margin:0 auto}
-#street{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#street{flex:1;min-width:0;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #footSub{color:var(--mut);font-size:14px}
 #warn{color:var(--yellow)}
-#warn:empty,#street:empty,#footSub:empty{display:none}
+#warn:empty,#footSub:empty{display:none}
 .note{position:fixed;left:12px;right:12px;top:calc(90px + var(--st));max-width:560px;margin:0 auto;padding:14px 16px;z-index:15}
 #simBar{display:none}body.sim #simBar{display:flex}
 
@@ -109,6 +113,7 @@ ol{padding-left:22px}ol li{margin-bottom:10px;color:#cfd2e4}
 </head>
 <body>
 <div id="map"></div>
+<div id="haze"></div>
 <div id="shield"></div>
 
 <div id="top" class="px">
@@ -121,25 +126,22 @@ ol{padding-left:22px}ol li{margin-bottom:10px;color:#cfd2e4}
   <div id="destBox"></div>
   <div class="seg" id="who" style="margin-top:10px"></div>
   <button class="btn go" id="startBtn">Iniciar viagem</button>
-  <div class="row">
-    <button class="btn" id="simBtn">Simular</button>
-    <button class="btn" id="achBtn">Medalhas</button>
-  </div>
-  <div class="row">
-    <button class="btn" id="histBtn">Viagens</button>
-    <button class="btn" id="moreBtn">Mais</button>
-  </div>
+  <nav id="nav">
+    <button id="simBtn"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Simular</button>
+    <button id="achBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5L17 21l-1.5-7.5"/></svg>Medalhas</button>
+    <button id="histBtn"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>Viagens</button>
+    <button id="moreBtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mais</button>
+  </nav>
 </div>
 
 <div id="live">
   <div id="hud" class="px flow">
-    <div class="lbl"><span id="state"></span><span class="r" id="clock"></span></div>
+    <div class="lbl"><span id="state"></span><span class="r" id="hudSub"></span></div>
     <div class="big"><div id="score">00000</div><div id="mult"></div></div>
-    <div id="hudSub"></div>
     <div id="sniffBar"></div>
   </div>
   <div id="foot" class="px">
-    <div id="street"></div>
+    <div class="lbl"><span id="street"></span><span class="r" id="clock"></span></div>
     <div id="footSub"></div>
     <div id="warn"></div>
     <div class="row" id="simBar"><button class="btn y" id="jamBtn">Soltar trânsito</button><button class="btn" id="rainBtn">Chuva: não</button></div>
@@ -2252,21 +2254,24 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
   const LOOKS = {
     cidade: {
       name: 'Cidade',
-      day: { land: '#eadfc6', wood: '#6fbf5a', park: '#93d36f', water: '#45b4ee', road: '#5a606f', edge: '#fbf6ea', hw: '#474d5c', hwEdge: '#ffd257', lane: '#f7f3e6', lane2: '#ffd257', shadow: '#8a7f66', rail: '#8d8778', trail: '#36a3ff', ink: '#ffffff', halo: '#3a404e', sky: '#5cc0f5', fog: '#fdf0d5', light: 0.3, walls: [['#f0a07a', '#8fd3ee'], ['#f6d79b', '#7cc3e0'], ['#a9c6e8', '#e9f7ff'], ['#ef8f8f', '#a6e0f2']], roofs: ['#d9774f', '#dba94e', '#6f97c9', '#c95f66'], crown: '#4fae4a', crown2: '#69c65a', trunk: '#8a5a35' },
-      night: { land: '#2a3350', wood: '#24564a', park: '#2d6350', water: '#174a86', road: '#3b4260', edge: '#5d688f', hw: '#4a4463', hwEdge: '#ffae42', lane: '#aab3d6', lane2: '#ffc25a', shadow: '#161c30', rail: '#59607f', trail: '#5cc8ff', ink: '#ffffff', halo: '#1c2338', sky: '#101a3c', fog: '#39446e', light: 0.25, lit: 0.45, walls: [['#5b4f74', '#ffd98a'], ['#54608f', '#ffe7ac'], ['#3f5380', '#ffcf6e'], ['#6a4d63', '#ffdf9a']], roofs: ['#74658f', '#6b78aa', '#54699c', '#83617b'], crown: '#2c7a55', crown2: '#388f63', trunk: '#4d3a35' },
+      day: { land: '#efe5cf', block: '#e6dabf', play: '#a5d98a', wood: '#7cc466', park: '#9bd67c', water: '#58bdf0', road: '#69707f', edge: '#fffaf0', hw: '#565d6c', hwEdge: '#ffd257', lane: '#ffffff', lane2: '#ffd257', shadow: '#a89b7d', rail: '#8d8778', trail: '#3aa0ff', ink: '#ffffff', halo: '#4a5160', sky: '#7ccdf7', fog: '#fff3dc', light: 0.16, walls: [['#fdeed6', '#8fcbe0'], ['#f6c3a3', '#fdf1dc'], ['#e6eff5', '#86bfdb'], ['#dbe8c6', '#8cc4cf'], ['#f29e88', '#ffe9d2'], ['#fbdc97', '#93cadc']], roofs: ['#f0d9b4', '#d98d68', '#b4cbdb', '#a8c48d', '#dd7462', '#e8b554'], crown: '#5bb554', crown2: '#77cc6c', trunk: '#94663f' },
+      night: { land: '#2a3350', block: '#2f395a', play: '#2f6a55', wood: '#24564a', park: '#2d6350', water: '#174a86', road: '#3b4260', edge: '#5d688f', hw: '#4a4463', hwEdge: '#ffae42', lane: '#aab3d6', lane2: '#ffc25a', shadow: '#161c30', rail: '#59607f', trail: '#5cc8ff', ink: '#ffffff', halo: '#1c2338', sky: '#101a3c', fog: '#39446e', light: 0.25, lit: 0.45, walls: [['#5b4f74', '#ffd98a'], ['#54608f', '#ffe7ac'], ['#3f5380', '#ffcf6e'], ['#6a4d63', '#ffdf9a'], ['#4b5a7c', '#ffe3a0'], ['#5f5670', '#ffd27a']], roofs: ['#74658f', '#6b78aa', '#54699c', '#83617b', '#61739c', '#786d8c'], crown: '#2c7a55', crown2: '#388f63', trunk: '#4d3a35' },
     },
     neon: {
       name: 'Neon',
-      day: { land: '#0c1022', wood: '#0e2b2a', park: '#103330', water: '#0a2f55', road: '#1f2748', edge: '#2fd3ff', hw: '#33231c', hwEdge: '#ff8b2f', lane: '#2fd3ff', lane2: '#ffb347', shadow: '#05070f', rail: '#38406a', trail: '#f3f2ea', ink: '#d8f6ff', halo: '#0a0e1e', sky: '#060814', fog: '#1a2350', light: 0.2, lit: 0.55, walls: [['#141b3a', '#ffcf5a'], ['#17213f', '#5fe3ff'], ['#121836', '#ffe9b0'], ['#1a1f3d', '#ff9d5c']], roofs: ['#26305c', '#22407a', '#1f2a55', '#3a3357'], crown: '#148a6a', crown2: '#1fb58a', trunk: '#1c2440' },
+      day: { land: '#0c1022', block: '#0f1429', play: '#123a38', wood: '#0e2b2a', park: '#103330', water: '#0a2f55', road: '#1f2748', edge: '#2fd3ff', hw: '#33231c', hwEdge: '#ff8b2f', lane: '#2fd3ff', lane2: '#ffb347', shadow: '#05070f', rail: '#38406a', trail: '#f3f2ea', ink: '#d8f6ff', halo: '#0a0e1e', sky: '#060814', fog: '#1a2350', light: 0.2, lit: 0.55, walls: [['#141b3a', '#ffcf5a'], ['#17213f', '#5fe3ff'], ['#121836', '#ffe9b0'], ['#1a1f3d', '#ff9d5c'], ['#13203f', '#7df0d0'], ['#181d3a', '#ffd98a']], roofs: ['#26305c', '#22407a', '#1f2a55', '#3a3357', '#1d4560', '#2b3260'], crown: '#148a6a', crown2: '#1fb58a', trunk: '#1c2440' },
     },
     claro: {
       name: 'Claro',
-      day: { land: '#e6e8dc', wood: '#a9cf97', park: '#bcdca6', water: '#79bce8', road: '#ffffff', edge: '#c9ccbd', hw: '#ffd98a', hwEdge: '#dba04a', lane: '#e2e4da', lane2: '#fff2cc', shadow: '#8f9584', rail: '#a5a79c', trail: '#2f6bff', ink: '#4b5162', halo: '#ffffff', sky: '#9fd0f2', fog: '#e9eee6', light: 0.35, walls: null, roofs: ['#e3dccd', '#d6dbe3', '#ded5c3', '#cfd6df'], crown: '#8fbf7c', crown2: '#a4cf90', trunk: '#a58c74' },
+      day: { land: '#e6e8dc', block: '#e0e2d4', play: '#c4dcb4', wood: '#a9cf97', park: '#bcdca6', water: '#79bce8', road: '#ffffff', edge: '#c9ccbd', hw: '#ffd98a', hwEdge: '#dba04a', lane: '#e2e4da', lane2: '#fff2cc', shadow: '#8f9584', rail: '#a5a79c', trail: '#2f6bff', ink: '#4b5162', halo: '#ffffff', sky: '#9fd0f2', fog: '#e9eee6', light: 0.35, walls: null, roofs: ['#e9e3d6', '#dce0e7', '#e4dccb', '#d5dbe3', '#efeadf', '#d9dccf'], crown: '#8fbf7c', crown2: '#a4cf90', trunk: '#a58c74' },
     },
   };
   const isNight = () => { const h = new Date().getHours(); return h < 6 || h >= 18; };
   const pickLook = () => { const l = LOOKS[store.get(LOOK, 'cidade')] ?? LOOKS.cidade; return isNight() && l.night ? l.night : l.day; };
   let C = pickLook();
+  /** névoa do horizonte: afasta os prédios do fundo e dá céu */
+  const haze = () => { const r = document.documentElement.style; r.setProperty('--sky', C.sky + 'e6'); r.setProperty('--fog', C.fog + '8c'); };
+  haze();
   /** Fachada com janelas, desenhada na hora. À noite, só parte das janelas fica acesa. */
   function facade([wall, win], seed) {
     const c = document.createElement('canvas');
@@ -2294,7 +2299,7 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
     const minor = cls('minor', 'service'), mid = cls('secondary', 'tertiary', 'primary'), big = cls('motorway', 'trunk');
     const own = (id, source, color, width, extra = {}) => ({ id, type: 'line', source, layout: L, paint: { 'line-color': color, 'line-width': width, ...extra } });
     const height = ['min', 110, ['max', 4, ['coalesce', ['get', 'render_height'], 6]]];
-    const pick = (a) => ['match', ['%', ['floor', ['/', ['to-number', ['id'], 0], 10]], 4], 0, a[0], 1, a[1], 2, a[2], a[3]];
+    const pick = (a) => ['match', ['%', ['floor', ['/', ['to-number', ['id'], 0], 10]], 6], 0, a[0], 1, a[1], 2, a[2], 3, a[3], 4, a[4], a[5]];
     const solid = { type: 'fill-extrusion', source: 'ofm', 'source-layer': 'building', minzoom: 14.5, filter: ['!=', ['get', 'hide_3d'], true] };
     const tree = (id, part, color) => ({ id, type: 'fill-extrusion', source: 'trees', minzoom: 14.5, filter: ['==', ['get', 'p'], part], paint: { 'fill-extrusion-color': color, 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'] } });
     return {
@@ -2308,6 +2313,7 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
       },
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': C.land } },
+        { id: 'block', type: 'fill', source: 'ofm', 'source-layer': 'landuse', paint: { 'fill-color': ['match', ['get', 'class'], ['pitch', 'stadium', 'playground', 'track', 'cemetery'], C.play, C.block] } },
         { id: 'wood', type: 'fill', source: 'ofm', 'source-layer': 'landcover', filter: cls('wood', 'grass'), paint: { 'fill-color': ['match', ['get', 'class'], 'wood', C.wood, C.park] } },
         { id: 'park', type: 'fill', source: 'ofm', 'source-layer': 'park', paint: { 'fill-color': C.park } },
         { id: 'water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': C.water } },
@@ -2320,9 +2326,9 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
         own('route-glow', 'route', '#ffffff', 11, { 'line-opacity': 0.85 }), own('route-line', 'route', '#ff9d3c', 6),
         own('trail-line', 'trail', C.trail, 8),
         own('jam-glow', 'jam', '#ff2e4c', 26, { 'line-blur': 14, 'line-opacity': 0.6 }), own('jam-line', 'jam', '#ff2e4c', 10),
-        { id: 'names', type: 'symbol', source: 'ofm', 'source-layer': 'transportation_name', minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name'], ''], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-max-angle': 30, 'text-padding': 14 }, paint: { 'text-color': C.ink, 'text-halo-color': C.halo, 'text-halo-width': 1.6 } },
+        { id: 'names', type: 'symbol', source: 'ofm', 'source-layer': 'transportation_name', minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name'], ''], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-max-angle': 30, 'text-padding': 30, 'symbol-spacing': 520 }, paint: { 'text-color': C.ink, 'text-halo-color': C.halo, 'text-halo-width': 1.6 } },
         tree('trunk', 0, C.trunk), tree('crown', 1, C.crown), tree('crown2', 2, C.crown2),
-        { ...solid, id: 'build', paint: { ...(C.walls ? { 'fill-extrusion-pattern': pick(['w0', 'w1', 'w2', 'w3']) } : { 'fill-extrusion-color': pick(C.roofs) }), 'fill-extrusion-height': height, 'fill-extrusion-base': ['min', 109, ['coalesce', ['get', 'render_min_height'], 0]], 'fill-extrusion-vertical-gradient': true } },
+        { ...solid, id: 'build', paint: { ...(C.walls ? { 'fill-extrusion-pattern': pick(['w0', 'w1', 'w2', 'w3', 'w4', 'w5']) } : { 'fill-extrusion-color': pick(C.roofs) }), 'fill-extrusion-height': height, 'fill-extrusion-base': ['min', 109, ['coalesce', ['get', 'render_min_height'], 0]], 'fill-extrusion-vertical-gradient': true } },
         ...(C.walls ? [{ ...solid, id: 'roof', paint: { 'fill-extrusion-color': pick(C.roofs), 'fill-extrusion-base': height, 'fill-extrusion-height': ['+', height, 0.8] } }] : []),
       ],
     };
@@ -2331,7 +2337,7 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
   /** Árvores nos parques e gramados perto do carro. Mesma árvore no mesmo lugar, sempre. */
   let treesAt = null;
   function plantTrees(p) {
-    if (!ready || (treesAt && haversineM(treesAt, p) < 120)) return;
+    if (!ready || (treesAt && haversineM(treesAt, p) < 140)) return;
     const polys = [];
     for (const l of ['landcover', 'park']) for (const f of map.querySourceFeatures('ofm', { sourceLayer: l })) {
       if (l === 'landcover' && !['wood', 'grass'].includes(f.properties.class)) continue;
@@ -2343,6 +2349,18 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
     }
     if (!polys.length && !map.areTilesLoaded()) return;
     treesAt = { lat: p.lat, lon: p.lon };
+    const near = (l, m) => { // polígonos ou linhas com caixa perto do carro
+      const k = m / 111000, r = [];
+      for (const f of map.querySourceFeatures('ofm', { sourceLayer: l })) {
+        const g = f.geometry, parts = g.type === 'Polygon' || g.type === 'MultiLineString' ? g.coordinates : g.type === 'MultiPolygon' ? g.coordinates.map((x) => x[0]) : g.type === 'LineString' ? [g.coordinates] : [];
+        for (const c of parts) {
+          let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
+          for (const [x, y] of c) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+          if (x1 > p.lon - k && x0 < p.lon + k && y1 > p.lat - k && y0 < p.lat + k) r.push({ x0, x1, y0, y1, cls: f.properties.class, pts: c });
+        }
+      }
+      return r;
+    };
     const S0 = 0.0002, out = [], gx = Math.round(p.lon / S0), gy = Math.round(p.lat / S0);
     const rnd = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
     for (let r = 0; r <= 20 && out.length < 540; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
@@ -2350,34 +2368,90 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
       const a = gx + i, b = gy + j;
       const q = { lon: (a + (rnd(a, b, 1) - 0.5) * 0.8) * S0, lat: (b + (rnd(a, b, 2) - 0.5) * 0.8) * S0 };
       if (!polys.some((o) => q.lon > o.x0 && q.lon < o.x1 && q.lat > o.y0 && q.lat < o.y1 && pointInPolygon(q, o.ring))) continue;
-      const size = 0.8 + rnd(a, b, 3) * 0.7;
+      grow(q, 0.8 + rnd(a, b, 3) * 0.7);
+    }
+    function grow(q, size) {
       const disc = (rad, pr) => ({ type: 'Feature', properties: pr, geometry: { type: 'Polygon', coordinates: [[0, 1, 2, 3, 4, 5, 6].map((k) => { const o = offsetM(q, Math.cos((k * Math.PI) / 3) * rad, Math.sin((k * Math.PI) / 3) * rad); return [o.lon, o.lat]; })] } });
       out.push(disc(0.5 * size, { p: 0, b: 0, h: 2.6 * size }), disc(3.1 * size, { p: 1, b: 2.2 * size, h: 5.4 * size }), disc(2 * size, { p: 2, b: 5.4 * size, h: 7.6 * size }));
+    }
+    const used = new Set();
+    for (const r of near('transportation', 240)) {
+      const side = { minor: 7.5, tertiary: 11.5, secondary: 12.5, primary: 13.5 }[r.cls];
+      if (!side) continue;
+      for (let i = 1; i < r.pts.length && out.length < 1150; i++) {
+        const a = { lon: r.pts[i - 1][0], lat: r.pts[i - 1][1] }, b = { lon: r.pts[i][0], lat: r.pts[i][1] }, len = haversineM(a, b);
+        const ang = Math.atan2((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180), b.lat - a.lat);
+        for (let m = 16; m < len - 12; m += 24) for (const s of [-1, 1]) {
+          const c = offsetM({ lat: a.lat + ((b.lat - a.lat) * m) / len, lon: a.lon + ((b.lon - a.lon) * m) / len }, -Math.sin(ang) * side * s, Math.cos(ang) * side * s);
+          const key = Math.round(c.lat * 9000) + ',' + Math.round(c.lon * 9000);
+          if (used.has(key) || rnd(Math.round(c.lat * 1e5) % 9973, Math.round(c.lon * 1e5) % 9973, 5) > 0.42 || haversineM(c, p) > 240) continue;
+          used.add(key);
+          grow(c, 0.7 + rnd(m, len, s + 3) * 0.35);
+        }
+      }
     }
     setData('trees', fc(out));
   }
 
   /**
    * Carro 3D desenhado direto no mapa: caixas com luz por face. O tamanho na tela é constante
-   * (46 px de comprimento). Fica por cima dos prédios de propósito: nunca some atrás de um.
+   * (62 px de comprimento). Fica por cima dos prédios de propósito: nunca some atrás de um.
    */
-  const CAR_BOXES = [ // x0,x1 (lado) · y0,y1 (frente +) · z0,z1 (altura) · cor — em metros
-    [-0.95, -0.6, 0.85, 1.6, 0, 0.66, '#1b1d26'], [0.6, 0.95, 0.85, 1.6, 0, 0.66, '#1b1d26'], [-0.95, -0.6, -1.6, -0.85, 0, 0.66, '#1b1d26'], [0.6, 0.95, -1.6, -0.85, 0, 0.66, '#1b1d26'],
-    [-0.88, 0.88, -2.2, 2.2, 0.28, 0.86, '#ff7a2f'], [-0.78, 0.78, -1.75, 0.75, 0.86, 1.36, '#28324a'], [-0.7, 0.7, -1.5, 0.35, 1.36, 1.46, '#ff8e4b'],
-    [-0.8, -0.42, 2.2, 2.26, 0.5, 0.72, '#fff3c4'], [0.42, 0.8, 2.2, 2.26, 0.5, 0.72, '#fff3c4'], [-0.8, -0.42, -2.26, -2.2, 0.5, 0.74, '#ff3040'], [0.42, 0.8, -2.26, -2.2, 0.5, 0.74, '#ff3040'],
+  const CAR_BOXES = [ // x0,x1 (lado) · y0,y1 (frente +) · z0,z1 (altura) · cor ('*' = pintura do carro) — em metros
+    [-0.98, -0.62, 0.85, 1.62, 0, 0.68, '#1b1d26'], [0.62, 0.98, 0.85, 1.62, 0, 0.68, '#1b1d26'], [-0.98, -0.62, -1.62, -0.85, 0, 0.68, '#1b1d26'], [0.62, 0.98, -1.62, -0.85, 0, 0.68, '#1b1d26'],
+    [-0.9, 0.9, -2.2, 2.2, 0.3, 0.72, '*'], [-0.86, 0.86, -2.1, 2.05, 0.72, 0.92, '*'], // corpo em dois degraus
+    [-0.78, 0.78, -1.85, 0.85, 0.92, 1.38, '#24304a'], [-0.7, 0.7, -1.55, 0.3, 1.38, 1.5, '*'],
+    [-0.82, 0.82, -0.62, -0.5, 0.92, 1.4, '*'], // coluna
+    [-0.93, 0.93, 2.16, 2.3, 0.3, 0.46, '#2b2f3c'], [-0.93, 0.93, -2.3, -2.16, 0.3, 0.46, '#2b2f3c'],
+    [-0.84, -0.44, 2.2, 2.27, 0.52, 0.72, '#fff3c4'], [0.44, 0.84, 2.2, 2.27, 0.52, 0.72, '#fff3c4'], [-0.86, -0.4, -2.27, -2.2, 0.52, 0.76, '#ff2a3c'], [0.4, 0.86, -2.27, -2.2, 0.52, 0.76, '#ff2a3c'],
   ];
   function carMesh() {
-    const out = [], hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    const out = [], hex = (h) => (h === '*' ? [1, 1, 1] : [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
+    out.push(...[[-1.25, -2.5], [1.5, -2.5], [1.5, 2.3], [-1.25, -2.5], [1.5, 2.3], [-1.25, 2.3]].flatMap(([x, y]) => [x, y, 0.02, 0, 0, 0, -1])); // sombra
     for (const [x0, x1, y0, y1, z0, z1, c] of CAR_BOXES) {
-      const rgb = hex(c);
-      const face = (pts, k) => { for (const i of [0, 1, 2, 0, 2, 3]) out.push(...pts[i], ...rgb.map((v) => Math.min(1, v * k))); };
-      face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], 1.08);
-      face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], 0.82);
-      face([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], 0.95);
-      face([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], 0.7);
-      face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], 0.88);
+      const rgb = hex(c), paint = c === '*' ? 1 : 0;
+      const face = (pts, k) => { for (const i of [0, 1, 2, 0, 2, 3]) out.push(...pts[i], ...rgb.map((v) => v * k), paint); };
+      face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], 1);
+      face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], 0.8);
+      face([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], 0.92);
+      face([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], 0.68);
+      face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], 0.86);
     }
     return new Float32Array(out);
+  }
+  /** Fila do engarrafamento: enfeite. Aparece só com o contador ligado, na rota à frente e no rastro atrás. */
+  let queue = [];
+  const PAINTS = [[0.95, 0.95, 0.97], [0.36, 0.62, 0.9], [0.98, 0.8, 0.3], [0.45, 0.72, 0.52], [0.62, 0.65, 0.72], [0.9, 0.38, 0.38]];
+  function along(pts, gap, max, from) { // pontos a cada "gap" metros, a partir do carro
+    const r = [];
+    let left = gap, a = from;
+    for (const b of pts) {
+      let d = haversineM(a, b);
+      while (d >= left && r.length < max) {
+        const k = left / d, q = { lat: a.lat + (b.lat - a.lat) * k, lon: a.lon + (b.lon - a.lon) * k };
+        r.push({ ...q, bearing: (Math.atan2((b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180), b.lat - a.lat) * 180) / Math.PI });
+        a = q; d = haversineM(a, b); left = gap;
+      }
+      left -= d; a = b;
+      if (r.length >= max) break;
+    }
+    return r;
+  }
+  function lineUp(on) {
+    const before = queue.length;
+    queue = [];
+    if (on && T && car.to) {
+      const me = car.to, back = [];
+      for (let i = T.fixes.length - 1; i >= 0 && back.length < 400; i--) back.push(T.fixes[i]);
+      queue = along(back, 36, 3, me).map((q) => ({ ...q, bearing: q.bearing + 180 }));
+      if (T.route) {
+        const l = T.route.line;
+        let best = 1e9, at = 0;
+        for (let i = 1; i < l.length; i++) { const d = pointToPolylineM(me, [l[i - 1], l[i]]); if (d < best) { best = d; at = i; } }
+        if (best < 30) queue.push(...along(l.slice(at), 36, 4, me));
+      }
+    }
+    if (before || queue.length) map?.triggerRepaint();
   }
   const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
   const car = { from: null, to: null, t0: 0, ms: 0 };
@@ -2392,30 +2466,34 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
     onAdd(_, gl) {
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       this.p = gl.createProgram();
-      gl.attachShader(this.p, sh(gl.VERTEX_SHADER, 'uniform mat4 m;attribute vec3 a;attribute vec3 c;varying vec3 v;void main(){v=c;gl_Position=m*vec4(a,1.0);}'));
-      gl.attachShader(this.p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.0);}'));
+      gl.attachShader(this.p, sh(gl.VERTEX_SHADER, 'uniform mat4 m;uniform vec3 t;attribute vec3 a;attribute vec4 c;varying vec4 v;void main(){v=c.a<0.0?vec4(0.0,0.0,0.0,0.28):vec4(c.a>0.5?c.rgb*t:c.rgb,1.0);gl_Position=m*vec4(a,1.0);}'));
+      gl.attachShader(this.p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec4 v;void main(){gl_FragColor=vec4(v.rgb*v.a,v.a);}'));
       gl.linkProgram(this.p);
-      this.a = gl.getAttribLocation(this.p, 'a'); this.c = gl.getAttribLocation(this.p, 'c'); this.m = gl.getUniformLocation(this.p, 'm');
+      this.a = gl.getAttribLocation(this.p, 'a'); this.c = gl.getAttribLocation(this.p, 'c'); this.m = gl.getUniformLocation(this.p, 'm'); this.t = gl.getUniformLocation(this.p, 't');
       const mesh = carMesh();
-      this.n = mesh.length / 6;
+      this.n = mesh.length / 7;
       this.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
     },
     render(gl, arg) {
       if (!car.to) return;
-      const p = carNow(), mc = maplibregl.MercatorCoordinate.fromLngLat([p.lon, p.lat], 0);
-      const mpp = (78271.5 * Math.cos((p.lat * Math.PI) / 180)) / 2 ** map.getZoom();
-      const s = mc.meterInMercatorCoordinateUnits() * Math.max(1, (46 * mpp) / 4.4), r = (p.bearing * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r);
-      // gira no chão (norte = -y no Mercator), aumenta e leva até o lugar; conta em 64 bits para não tremer
-      const model = [s * co, s * si, 0, 0, s * si, -s * co, 0, 0, 0, 0, s, 0, mc.x, mc.y, mc.z, 1];
-      const mvp = mul(Array.from(arg.defaultProjectionData?.mainMatrix ?? arg), model);
+      const base = Array.from(arg.defaultProjectionData?.mainMatrix ?? arg);
       gl.useProgram(this.p);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.b);
-      gl.enableVertexAttribArray(this.a); gl.vertexAttribPointer(this.a, 3, gl.FLOAT, false, 24, 0);
-      gl.enableVertexAttribArray(this.c); gl.vertexAttribPointer(this.c, 3, gl.FLOAT, false, 24, 12);
-      gl.uniformMatrix4fv(this.m, false, new Float32Array(mvp));
-      gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.depthRange(0, 1);
+      gl.enableVertexAttribArray(this.a); gl.vertexAttribPointer(this.a, 3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(this.c); gl.vertexAttribPointer(this.c, 4, gl.FLOAT, false, 28, 12);
+      gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.depthRange(0, 1);
+      const draw = (p, paint, px) => {
+        const mc = maplibregl.MercatorCoordinate.fromLngLat([p.lon, p.lat], 0);
+        const mpp = (78271.5 * Math.cos((p.lat * Math.PI) / 180)) / 2 ** map.getZoom();
+        const s = mc.meterInMercatorCoordinateUnits() * Math.max(1, (px * mpp) / 4.4), r = (p.bearing * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r);
+        // gira no chão (norte = -y no Mercator), aumenta e leva até o lugar; conta em 64 bits para não tremer
+        gl.uniformMatrix4fv(this.m, false, new Float32Array(mul(base, [s * co, s * si, 0, 0, s * si, -s * co, 0, 0, 0, 0, s, 0, mc.x, mc.y, mc.z, 1])));
+        gl.uniform3fv(this.t, paint);
+        gl.drawArrays(gl.TRIANGLES, 0, this.n);
+      };
       gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLES, 0, this.n);
+      queue.forEach((q, i) => draw(q, PAINTS[(i * 2 + 1) % PAINTS.length], 50));
+      draw(carNow(), [1, 0.48, 0.18], 62);
     },
   };
 
@@ -2426,11 +2504,11 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
     try {
       map = new maplibregl.Map({
         container: 'map', style: mapStyle(), center: [-46.6559, -23.5614], zoom: 16.4, pitch: 60, bearing: -18,
-        attributionControl: false, fadeDuration: 0, maxPitch: 65, antialias: (devicePixelRatio || 1) < 2,
+        attributionControl: false, fadeDuration: 0, maxPitch: 70, antialias: (devicePixelRatio || 1) < 2,
         pixelRatio: Math.min(devicePixelRatio || 1, 2), // tela 3x não precisa de 3x no mapa: poupa bateria
       });
     } catch { map = null; return; } // sem WebGL: fica o fundo quadriculado, e a viagem funciona igual
-    map.on('styleimagemissing', (e) => { const i = 'w0 w1 w2 w3'.split(' ').indexOf(e.id); if (i >= 0 && C.walls && !map.hasImage(e.id)) map.addImage(e.id, facade(C.walls[i], i), { pixelRatio: 2 }); });
+    map.on('styleimagemissing', (e) => { const i = 'w0 w1 w2 w3 w4 w5'.split(' ').indexOf(e.id); if (i >= 0 && C.walls && !map.hasImage(e.id)) map.addImage(e.id, facade(C.walls[i], i), { pixelRatio: 2 }); });
     map.on('idle', () => { if (!T) { const c = map.getCenter(); plantTrees({ lat: c.lat, lon: c.lng }); } });
     map.on('style.load', () => { ready = true; treesAt = null; map.addLayer(carLayer); for (const [k, v] of Object.entries(pendingData)) map.getSource(k)?.setData(v); showTraffic(); });
     let failed = false; // bloco que falhou no túnel: pede de novo quando a internet volta
@@ -2441,6 +2519,7 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
   function setLook(id) {
     store.set(LOOK, id);
     C = pickLook();
+    haze();
     if (!map) return;
     ready = false;
     map.setStyle(mapStyle(), { diff: false });
@@ -2468,7 +2547,7 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
   function glide() {
     gliding = true;
     const p = carNow();
-    map.jumpTo({ center: [p.lon, p.lat], bearing: p.bearing, pitch: 60, zoom: 17.2, padding: { top: innerHeight * 0.2, bottom: 0, left: 0, right: 0 } });
+    map.jumpTo({ center: [p.lon, p.lat], bearing: p.bearing, pitch: 64, zoom: 17.3, padding: { top: innerHeight * 0.24, bottom: 0, left: 0, right: 0 } });
     if (p.moving && T) setTimeout(glide, lowBattery ? 100 : 50); else gliding = false;
   }
   const FLAG = '<svg width="34" height="44" viewBox="0 0 34 44"><path d="M17 43C17 43 32 27 32 16A15 15 0 0 0 2 16c0 11 15 27 15 27z" fill="#ff7a2f" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
@@ -2738,7 +2817,7 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
     const still = car.to && haversineM(car.to, f) < 2.5 && T.fixes.length > 2;
     if (!still) setCar(f, T.bearing, sim ? 110 : T.fixes.length > 1 ? 1900 : 1);
     if (!map || still) return;
-    plantTrees(f);
+    (window.requestIdleCallback ?? setTimeout)(() => T && plantTrees(f)); // enfeite: só quando o celular estiver folgado
     const step = Math.max(1, Math.floor(T.fixes.length / 600));
     if (!sim || T.fixes.length % 4 === 0) setData('trail', T.fixes.length > 1 ? fc([lineF(T.fixes.filter((_, i) => i % step === 0 || i === T.fixes.length - 1))]) : fc());
   }
@@ -2783,15 +2862,16 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
     }
     if (last && performance.now() - T.streetAt > (T.street ? 8000 : 3000) && (!T.street || !T.streetPos || haversineM(T.streetPos, last) > 30)) { T.streetAt = performance.now(); T.streetPos = last; T.street = streetName(last) || ''; }
 
+    if (map && T.fixes.length) { const on = T.tally?.state === 'count'; if (on || queue.length) lineUp(on); }
     const y = T.tally, st = !T.moved ? 'flow' : y?.state ?? 'flow', pts = y?.points ?? 0;
     $('hud').className = `px ${st}${pts > 0 ? ' has' : ''}`;
     $('state').textContent = !n ? 'Procurando GPS' : !T.moved ? 'Pronto' : { flow: 'Pista livre', sniff: 'Farejando', count: 'Caçando', skip: 'Não conta' }[st];
-    $('hudSub').textContent = !n ? 'Fique perto da janela ou a céu aberto.'
-      : !T.moved ? 'Pode sair. O contador acende sozinho no trânsito.'
-      : st === 'sniff' ? 'Ficou lento. É trânsito?'
-      : st === 'count' ? (y.slowS < 90 ? 'Começou a valer' : `Preso há ${dur(y.slowS)}`)
+    $('hudSub').textContent = !n ? 'vá para a janela ou céu aberto'
+      : !T.moved ? 'acende sozinho no trânsito'
+      : st === 'sniff' ? 'será trânsito?'
+      : st === 'count' ? (y.slowS < 90 ? 'começou a valer' : `há ${dur(y.slowS)}`)
       : st === 'skip' ? y.reason
-      : pts ? `${dur(y.countedS)} de trânsito até aqui` : 'Sem trânsito, sem pontos.';
+      : pts ? `${dur(y.countedS)} preso até aqui` : 'sem trânsito';
     $('score').textContent = pad(pts, 5);
     $('clock').textContent = T.moved ? dur((now - T.startedAt) / 1000) : '';
     if (st === 'sniff') $('sniffBar').firstChild.style.width = Math.min(100, (y.slowS / 60) * 100) + '%';
@@ -2835,6 +2915,7 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
     clearInterval(t.timer);
     try { wakeLock?.release(); } catch {}
     T = null;
+    queue = [];
     who = 'driver';
     document.body.classList.remove('live', 'sim', 'free');
     map?.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, pitch: 60, zoom: 16.4, duration: 0 });
