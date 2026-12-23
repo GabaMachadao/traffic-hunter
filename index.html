@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Traffic Hunter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06080C;--card:#0F131A;--card2:#161B24;--line:rgba(255,255,255,.09);--text:#ECEFF3;--muted:#8A93A3;--dim:#5B6372;
+--orange:#FF6A1F;--orange2:#FF9A3D;--lime:#D4FF3A;--red:#FF3B47;--cyan:#4DD8FF;--violet:#A78BFA;--sand:#FFD27A;
+--disp:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100%}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(600px 400px at 90% -10%,rgba(255,106,31,.18),transparent 60%);pointer-events:none;z-index:-1}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand{font-family:var(--disp);font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
+.back{background:none;border:0;color:var(--muted);font-size:15px;padding:6px 0;cursor:pointer}
+.screen{display:none}.screen.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.card.glow{border-color:rgba(255,106,31,.45);background:linear-gradient(150deg,rgba(255,106,31,.16),rgba(255,106,31,.03) 60%),var(--card)}
+.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:700;text-transform:uppercase;color:var(--orange)}
+.eyebrow.m{color:var(--muted)}
+h1{font-family:var(--disp);font-size:30px;letter-spacing:-.03em;line-height:1.05;margin:6px 0}
+h2{font-family:var(--disp);font-size:19px;letter-spacing:-.01em;margin:4px 0 6px}
+p,.muted{color:var(--muted);font-size:14px;line-height:1.5}
+.big{font-family:var(--disp);font-size:54px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.stat b{display:block;font-family:var(--disp);font-size:22px;letter-spacing:-.02em}.stat span{font-size:12px;color:var(--muted)}
+.btn{display:block;width:100%;border:1px solid var(--line);background:transparent;color:var(--text);font:700 16px var(--body);padding:15px;border-radius:14px;cursor:pointer;margin-bottom:10px;text-align:center}
+.btn.primary{background:linear-gradient(90deg,var(--orange),var(--orange2));color:#120700;border-color:transparent}
+.btn.danger{color:var(--red);border-color:rgba(255,59,71,.5)}
+.btn:active{transform:scale(.99);opacity:.85}
+.btn[disabled]{opacity:.4}
+.list .item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list .item:last-child{border-bottom:0}
+.item .t{flex:1}.item .t b{display:block;font-size:15px}.item .t span{font-size:12.5px;color:var(--muted)}
+.pts{font-family:var(--disp);font-weight:700;color:var(--orange);font-size:18px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin:6px 6px 0 0}
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font:600 13px var(--body);padding:9px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--text);color:var(--bg)}
+.ep{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.ep:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.ep b{font-size:15px}.ep .head{display:flex;justify-content:space-between;gap:8px}
+.preset{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.preset:last-child{border-bottom:0}
+.preset b{font-size:15px;display:block}.preset span{font-size:12.5px;color:var(--muted)}
+.preset .go{color:var(--orange);font-weight:800;font-size:20px}
+select,input[type=number]{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px;font:500 14px var(--body);width:100%}
+label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.segrow{display:grid;grid-template-columns:1.3fr .8fr .8fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.x{background:none;border:0;color:var(--dim);font-size:20px;cursor:pointer;padding:0 4px}
+/* live */
+#live{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,106,31,.16),var(--bg) 62%);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#live.on{display:flex}
+.radar{width:230px;height:230px;position:relative}
+.radar svg{position:absolute;inset:0}
+.sweep{transform-origin:115px 115px;animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#live h1{margin-top:26px}
+#live .bottom{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));left:24px;right:24px}
+#live .passenger{background:none;border:0;color:var(--dim);font-size:14px;padding:10px;cursor:pointer}
+.warn{color:var(--sand);font-size:13px;margin-top:10px}
+.status{font-size:13px;color:var(--muted);margin:8px 0}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
+.foot{text-align:center;font-size:11px;color:var(--dim);margin-top:24px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}
+.modal.on{display:flex}
+.modal .card{max-width:480px}
+.modal p{margin:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FF6A1F" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#FF6A1F"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="#FF6A1F" stroke-width="2"/></svg>TRAFFIC HUNTER <span class="pill" style="margin:0 0 0 6px">web · teste</span></div>
+    <button class="back" id="backBtn" style="display:none">← voltar</button>
+  </header>
+
+  <!-- HOME -->
+  <section class="screen on" id="home">
+    <div class="card glow">
+      <div class="eyebrow">Pontos da semana</div>
+      <div class="big" id="weekPts">0</div>
+      <div class="row" style="margin-top:12px">
+        <div class="stat"><b id="todayPts" style="color:var(--orange)">0</b><span>hoje</span></div>
+        <div class="stat"><b id="weekMin">0 min</b><span>preso na semana</span></div>
+      </div>
+    </div>
+    <div id="draftBox"></div>
+    <button class="btn primary" id="startBtn">Iniciar caçada (GPS)</button>
+    <button class="btn" id="simBtn">Simulador de cenários</button>
+    <button class="btn" id="gpxBtn">Analisar arquivo GPX</button>
+    <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,text/xml" style="display:none">
+    <div class="card">
+      <div class="eyebrow m">Caçadas</div>
+      <div class="list" id="tripList"><p style="margin-top:8px">Nenhuma ainda.</p></div>
+    </div>
+    <button class="btn danger" id="wipeBtn">Apagar todos os dados</button>
+    <p class="foot">Versão web de teste · os dados ficam só neste navegador · o trajeto bruto é apagado em 30 dias</p>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="screen" id="result"></section>
+
+  <!-- SIMULADOR -->
+  <section class="screen" id="sim">
+    <div class="card">
+      <div class="eyebrow">Simulador</div>
+      <h2>Cenários prontos</h2>
+      <p>Viagens sintéticas com mapa simulado. Servem pra ver como o motor decide cada caso.</p>
+      <div id="presetList" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Monte o seu</div>
+      <div id="segRows" style="margin-top:10px"></div>
+      <button class="btn" id="addSeg" style="padding:10px;font-size:14px">+ trecho</button>
+      <label class="f">O que o mapa mostra no ponto da lentidão</label>
+      <select id="ctxSel">
+        <option value="avenida">Avenida (via pública)</option>
+        <option value="residencial">Rua residencial</option>
+        <option value="semaforo">Avenida com semáforo a 20 m</option>
+        <option value="pedagio">Rodovia com pedágio a 30 m</option>
+        <option value="portaria">Rua com portão/cancela a 8 m</option>
+        <option value="estacionamento">Dentro de estacionamento</option>
+        <option value="drive">Drive-thru</option>
+        <option value="trem">Trilho de trem (passageiro de trem)</option>
+      </select>
+      <div class="row">
+        <div><label class="f">Horário</label><select id="hourSel"><option value="08:00">08:00 (pico)</option><option value="14:00" selected>14:00 (fora do pico)</option><option value="18:00">18:00 (pico)</option></select></div>
+        <div><label class="f">Chuva</label><select id="rainSel"><option value="0">Não</option><option value="1">Sim</option></select></div>
+      </div>
+      <label class="f">Como estava</label>
+      <select id="modeSel"><option value="driver">Dirigindo</option><option value="passenger">Carona</option><option value="bus">Ônibus</option><option value="moto">Moto</option></select>
+      <div style="height:12px"></div>
+      <button class="btn primary" id="runCustom">Rodar cenário</button>
+    </div>
+  </section>
+</div>
+
+<!-- MODO DIREÇÃO -->
+<div id="live">
+  <div class="eyebrow" style="letter-spacing:.3em;margin-bottom:26px">MODO DIREÇÃO</div>
+  <div class="radar">
+    <svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="111" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/><circle cx="115" cy="115" r="74" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/><circle cx="115" cy="115" r="37" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/><circle cx="115" cy="115" r="6" fill="#FF6A1F"/></svg>
+    <svg viewBox="0 0 230 230"><defs><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF6A1F" stop-opacity="0"/><stop offset="1" stop-color="#FF6A1F" stop-opacity=".55"/></linearGradient></defs><path class="sweep" d="M115 115 L115 4 A111 111 0 0 1 193.5 36.5 Z" fill="url(#sw)"/></svg>
+  </div>
+  <h1>Caçando…</h1>
+  <p>Olho na pista. Deixe a tela ligada, com o celular no suporte.</p>
+  <div id="liveInfo" style="margin-top:18px"></div>
+  <div class="warn" id="liveWarn"></div>
+  <div class="bottom">
+    <button class="btn primary" id="endBtn" style="display:none">Encerrar caçada</button>
+    <button class="passenger" id="passBtn">Sou passageiro</button>
+  </div>
+</div>
+
+<!-- AVISO DE SEGURANÇA (S-04) -->
+<div class="modal" id="safety">
+  <div class="card">
+    <div class="eyebrow">Antes de começar</div>
+    <h2>Segurança em primeiro lugar</h2>
+    <p>• Nunca mexa no celular dirigindo. Durante a caçada, a tela fica travada no "Modo direção".</p>
+    <p>• Esta versão web precisa da <b>tela ligada</b> o tempo todo (celular no suporte). O app Android vai funcionar com a tela apagada.</p>
+    <p>• Os pontos vêm do tempo preso no trânsito, nunca de velocidade.</p>
+    <p>• Seu trajeto fica só neste navegador. O mapa é consultado no OpenStreetMap só no ponto de cada lentidão.</p>
+    <div style="height:8px"></div>
+    <button class="btn primary" id="safetyOk">Entendi e concordo</button>
+  </div>
+</div>
+
+<script>
+
+const __defs = {}, __cache = {};
+function __def(n, f) { __defs[n] = f; }
+function __req(n) {
+  if (!(n in __cache)) {
+    if (!__defs[n]) throw new Error('módulo não encontrado: ' + n);
+    __cache[n] = __defs[n]();
+  }
+  return __cache[n];
+}
+
+__def('config', function () {
+/**
+ * Limites do motor. Cada valor aponta o código do critério correspondente no
+ * documento "traffic-hunter-criterios.html". Mudou a regra? Mude aqui.
+ */
+
+                                                              
+
+                      
+           
+                                                               
+                         
+                                                                                     
+                       
+                                                                                               
+                          
+    
+         
+                                                                    
+                          
+                                                               
+                          
+                                                                                            
+                          
+                                                            
+                       
+                                                                
+                        
+                                                                        
+                        
+                                                                                       
+                       
+                                                                      
+                        
+    
+            
+                                                    
+                    
+                                                        
+                       
+                                                                  
+                         
+                                                                                     
+                      
+                                               
+                      
+                                                                                   
+                         
+                                                                               
+                         
+    
+            
+                                     
+                         
+                                                                  
+                        
+                                                                                            
+                             
+                                                 
+                          
+                                                                        
+                       
+                                                  
+                              
+                                                
+                        
+                                                       
+                        
+                                                                     
+                        
+                                                                               
+                        
+    
+                                                                      
+             
+                                                                                  
+                  
+                                                                                  
+                         
+                                                                                     
+                           
+                                                            
+                                 
+                                                                                       
+                                
+                                                                                                   
+                           
+    
+          
+                                                                
+                      
+    
+            
+               
+                            
+               
+                     
+                               
+                              
+                              
+                     
+               
+                     
+               
+                           
+               
+                    
+               
+                    
+               
+                          
+                         
+                                                    
+                      
+    
+          
+                                                                                   
+                     
+                                                             
+                          
+                                                                                 
+                    
+                                                                                
+                            
+                                                                                            
+                       
+                                                                    
+                         
+    
+                                                                  
+                       
+  
+
+const DEFAULT_CONFIG         = {
+  signal: { maxAccuracyM: 35, maxJumpMps: 60, reanchorAfter: 3 },
+  trip: {
+    startSpeedKmh: 15,
+    startSustainS: 30,
+    startMinFixes: 3,
+    endRadiusM: 50,
+    endOffRoadS: 180,
+    endUnknownS: 600,
+    endOnRoadS: 1800,
+    maxSilenceS: 900,
+  },
+  episode: {
+    slowKmh: 8,
+    stoppedKmh: 1.5,
+    minDurationS: 60,
+    mergeGapS: 15,
+    mergeGapM: 100,
+    maxIntervalS: 120,
+    stillRadiusM: 15,
+  },
+  context: {
+    queryRadiusM: 50,
+    roadRadiusM: 25,
+    onRoadToleranceM: 8,
+    signalRadiusM: 50,
+    signalMaxS: 90,
+    maxLookupsPerTrip: 20,
+    tollRadiusM: 60,
+    gateRadiusM: 30,
+    barrierMaxS: 180,
+    railMarginM: 5,
+  },
+  behavior: {
+    edgeS: 90,
+    maneuverMaxS: 300,
+    singleStopMaxS: 15 * 60,
+    singleStopStillRatio: 0.9,
+    singleStopMaxStopGo: 1,
+    congestedRatio: 0.5,
+  },
+  pause: { maxStillS: 20 * 60 },
+  scoring: {
+    pointsPerMinute: 5,
+    dailyCap: 600,
+    peakWindows: [
+      { fromHour: 6.5, toHour: 9.5 },
+      { fromHour: 17, toHour: 20 },
+    ],
+    peakWeekdaysOnly: true,
+    peakMult: 1.2,
+    rainMult: 1.3,
+    holidayEveMult: 1.5,
+    busMult: 1.2,
+    multCap: 2.0,
+    fullStopBonus: 20,
+    fullStopMinS: 300,
+    rainMinMm: 0.2,
+  },
+  fraud: { maxJumps: 2, impossibleKmh: 200, frozenS: 600, tomtomFreeRatio: 0.8, bikeMaxKmh: 28, bikeMinTripS: 600 },
+  utcOffsetMin: -180,
+};
+
+                                                                                                                            
+
+/** Cria uma configuração a partir da padrão, trocando só o que for informado. */
+function withConfig(overrides                     , base         = DEFAULT_CONFIG)         {
+  // cópia via JSON: funciona no Node e no Hermes (motor JS do React Native)
+  const out = JSON.parse(JSON.stringify(base))                           ;
+  for (const [k, v] of Object.entries(overrides)) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      out[k] = { ...(out[k]          ), ...(v          ) };
+    } else if (v !== undefined) {
+      out[k] = v;
+    }
+  }
+  return out          ;
+}
+
+return { DEFAULT_CONFIG, withConfig };
+});
+
+__def('geo', function () {
+                                         
+
+const EARTH_R = 6371008.8;
+const toRad = (d        ) => (d * Math.PI) / 180;
+
+/** Distância em metros entre dois pontos (fórmula de haversine). */
+function haversineM(a        , b        )         {
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const s =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * EARTH_R * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+
+/** Desloca um ponto N/L em metros (aproximação local, ok até alguns km). */
+function offsetM(p        , northM        , eastM        )         {
+  const dLat = northM / 111_320;
+  const dLon = eastM / (111_320 * Math.cos(toRad(p.lat)));
+  return { lat: p.lat + dLat, lon: p.lon + dLon };
+}
+
+function centroid(points          )         {
+  if (points.length === 0) return { lat: 0, lon: 0 };
+  let lat = 0;
+  let lon = 0;
+  for (const p of points) {
+    lat += p.lat;
+    lon += p.lon;
+  }
+  return { lat: lat / points.length, lon: lon / points.length };
+}
+
+/** Projeção local em metros com origem em `o` (equiretangular). */
+function project(o        , p        )                           {
+  return {
+    x: toRad(p.lon - o.lon) * EARTH_R * Math.cos(toRad(o.lat)),
+    y: toRad(p.lat - o.lat) * EARTH_R,
+  };
+}
+
+/** Distância do ponto p ao segmento a-b, em metros. */
+function pointToSegmentM(p        , a        , b        )         {
+  const A = project(p, a);
+  const B = project(p, b);
+  const dx = B.x - A.x;
+  const dy = B.y - A.y;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 === 0 ? 0 : -(A.x * dx + A.y * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  const x = A.x + t * dx;
+  const y = A.y + t * dy;
+  return Math.sqrt(x * x + y * y);
+}
+
+/** Menor distância do ponto a uma linha (lista de pontos). */
+function pointToPolylineM(p        , line          )         {
+  if (line.length === 0) return Infinity;
+  if (line.length === 1) return haversineM(p, line[0]);
+  let best = Infinity;
+  for (let i = 0; i < line.length - 1; i++) {
+    const d = pointToSegmentM(p, line[i], line[i + 1]);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+/** Ponto dentro de polígono (ray casting). */
+function pointInPolygon(p        , poly          )          {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i];
+    const b = poly[j];
+    const crosses = a.lat > p.lat !== b.lat > p.lat;
+    if (crosses && p.lon < ((b.lon - a.lon) * (p.lat - a.lat)) / (b.lat - a.lat) + a.lon) inside = !inside;
+  }
+  return inside;
+}
+
+function isClosed(line          )          {
+  if (line.length < 4) return false;
+  const a = line[0];
+  const b = line[line.length - 1];
+  return a.lat === b.lat && a.lon === b.lon;
+}
+
+const B32 = '0123456789bcdefghjkmnpqrstuvwxyz';
+
+/** Geohash (chave de cache por região). Precisão 8 ≈ 38 m × 19 m. */
+function geohash(lat        , lon        , precision = 8)         {
+  let latR = [-90, 90];
+  let lonR = [-180, 180];
+  let hash = '';
+  let bit = 0;
+  let ch = 0;
+  let even = true;
+  while (hash.length < precision) {
+    const r = even ? lonR : latR;
+    const v = even ? lon : lat;
+    const mid = (r[0] + r[1]) / 2;
+    if (v >= mid) {
+      ch = (ch << 1) | 1;
+      if (even) lonR = [mid, r[1]];
+      else latR = [mid, r[1]];
+    } else {
+      ch = ch << 1;
+      if (even) lonR = [r[0], mid];
+      else latR = [r[0], mid];
+    }
+    even = !even;
+    if (++bit === 5) {
+      hash += B32[ch];
+      bit = 0;
+      ch = 0;
+    }
+  }
+  return hash;
+}
+
+return { haversineM, offsetM, centroid, pointToSegmentM, pointToPolylineM, pointInPolygon, isClosed, geohash };
+});
+
+__def('signal', function () {
+const { DEFAULT_CONFIG } = __req('config');
+const { haversineM } = __req('geo');
+                                                              
+
+function validGpsSpeed(s                           )              {
+  return typeof s === 'number' && Number.isFinite(s) && s >= 0;
+}
+
+function median3(a        , b        , c        )         {
+  return Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+}
+
+/**
+ * Camada 1 — sinal limpo.
+ * - descarta coordenadas inválidas, duplicadas e com precisão ruim;
+ * - descarta saltos impossíveis (F-01), mas "reancora" se o GPS voltar coerente
+ *   em outro lugar (ex.: saída de túnel / primeiro ponto ruim);
+ * - escolhe a velocidade (GPS se válida, senão distância/tempo) e suaviza (mediana de 3).
+ */
+function cleanSignal(fixes       , cfg         = DEFAULT_CONFIG)               {
+  const report               = {
+    input: fixes.length,
+    kept: 0,
+    droppedAccuracy: 0,
+    droppedJumps: 0,
+    droppedDuplicate: 0,
+    droppedInvalid: 0,
+    reanchors: 0,
+    mockedCount: 0,
+    maxKmh: 0,
+    fixes: [],
+  };
+
+  const sorted = fixes
+    .filter((f) => {
+      const ok =
+        Number.isFinite(f.t) &&
+        Number.isFinite(f.lat) &&
+        Number.isFinite(f.lon) &&
+        Math.abs(f.lat) <= 90 &&
+        Math.abs(f.lon) <= 180 &&
+        !(f.lat === 0 && f.lon === 0);
+      if (!ok) report.droppedInvalid++;
+      return ok;
+    })
+    .sort((a, b) => a.t - b.t);
+
+  const kept             = [];
+  let rejected        = [];
+
+  const accept = (f     ) => {
+    const prev = kept[kept.length - 1];
+    const dt = prev ? (f.t - prev.t) / 1000 : 0;
+    const derived = prev && dt > 0 ? haversineM(prev, f) / dt : 0;
+    kept.push({ ...f, rawV: validGpsSpeed(f.speed) ? f.speed : derived, v: 0, dtPrev: dt });
+  };
+
+  const plausible = (a     , b     ) => {
+    const dt = (b.t - a.t) / 1000;
+    return dt > 0 && haversineM(a, b) / dt <= cfg.signal.maxJumpMps;
+  };
+
+  for (const f of sorted) {
+    if (f.mocked) report.mockedCount++;
+    if (f.acc != null && f.acc > cfg.signal.maxAccuracyM) {
+      report.droppedAccuracy++;
+      continue;
+    }
+    const prev = kept[kept.length - 1];
+    if (!prev) {
+      accept(f);
+      continue;
+    }
+    if (f.t <= prev.t) {
+      report.droppedDuplicate++;
+      continue;
+    }
+    if (plausible(prev, f)) {
+      rejected = [];
+      accept(f);
+      continue;
+    }
+    // salto: guarda; se vierem N pontos coerentes entre si, o GPS "mudou de lugar" de verdade
+    if (rejected.length > 0 && !plausible(rejected[rejected.length - 1], f)) rejected = [];
+    rejected.push(f);
+    report.droppedJumps++;
+    if (rejected.length >= cfg.signal.reanchorAfter) {
+      report.reanchors++;
+      report.droppedJumps -= rejected.length;
+      for (const r of rejected) {
+        // ao reancorar, a velocidade do 1º ponto não pode ser derivada do salto
+        const before = kept.length;
+        accept(r);
+        if (kept.length === before + 1 && r === rejected[0] && !validGpsSpeed(r.speed)) kept[kept.length - 1].rawV = 0;
+      }
+      report.droppedJumps += 1; // o salto em si conta uma vez
+      rejected = [];
+    }
+  }
+
+  // 1º ponto sem velocidade do GPS não tem "anterior": usa a velocidade até o próximo
+  if (kept.length > 1 && !validGpsSpeed(kept[0].speed)) kept[0].rawV = kept[1].rawV;
+
+  // suavização: mediana de 3 (remove picos isolados)
+  for (let i = 0; i < kept.length; i++) {
+    const a = kept[Math.max(0, i - 1)].rawV;
+    const b = kept[i].rawV;
+    const c = kept[Math.min(kept.length - 1, i + 1)].rawV;
+    kept[i].v = median3(a, b, c);
+    report.maxKmh = Math.max(report.maxKmh, kept[i].v * 3.6);
+  }
+
+  report.fixes = kept;
+  report.kept = kept.length;
+  return report;
+}
+
+return { cleanSignal };
+});
+
+__def('tripDetector', function () {
+const { DEFAULT_CONFIG } = __req('config');
+const { haversineM } = __req('geo');
+                                              
+
+                                                          
+
+                                                                                                                       
+
+                           
+                                     
+                                                      
+                                                                           
+                                                                    
+
+                                               
+
+function speedOf(f     , prev            )         {
+  if (typeof f.speed === 'number' && Number.isFinite(f.speed) && f.speed >= 0) return f.speed;
+  if (!prev) return 0;
+  const dt = (f.t - prev.t) / 1000;
+  return dt > 0 ? haversineM(prev, f) / dt : 0;
+}
+
+/**
+ * Camada 2 — início e fim da viagem (máquina de estados, funciona ao vivo).
+ *
+ * IDLE  → IN_TRIP : velocidade ≥ 15 km/h por 30 s (ou 3 pontos seguidos no modo vigia).
+ * IN_TRIP → IDLE  : parado num raio de 50 m por:
+ *                    - 3 min se o mapa diz "fora da via" (estacionou)          P-03
+ *                    - 10 min se não deu pra consultar o mapa
+ *                    - 30 min mesmo estando na via (engarrafamento absurdo)
+ *                   ou 15 min sem nenhum ponto de GPS, ou encerramento manual.
+ * O fim da viagem é marcado no momento em que o carro PAROU (âncora), não quando o timer estourou.
+ */
+function createTripDetector(cfg         = DEFAULT_CONFIG) {
+  let state                = 'IDLE';
+  let last             = null;
+  // IDLE
+  let fastRun        = [];
+  // IN_TRIP
+  let anchor             = null;
+  let hint                  = null;
+  let hintRequested = false;
+
+  const startSpeed = cfg.trip.startSpeedKmh / 3.6;
+
+  function resetTripState() {
+    anchor = null;
+    hint = null;
+    hintRequested = false;
+  }
+
+  function evaluateEnd(now        , out                 ) {
+    if (state !== 'IN_TRIP' || !anchor) return;
+    const stillS = (now - anchor.t) / 1000;
+    if (stillS >= cfg.trip.endOffRoadS && !hintRequested) {
+      hintRequested = true;
+      out.push({ type: 'need_road_hint', lat: anchor.lat, lon: anchor.lon, t: now });
+    }
+    let reason                   = null;
+    if (hint === 'off_road' && stillS >= cfg.trip.endOffRoadS) reason = 'parado_fora_da_via';
+    else if ((hint === null || hint === 'unknown') && stillS >= cfg.trip.endUnknownS) reason = 'parado_sem_contexto';
+    else if (stillS >= cfg.trip.endOnRoadS) reason = 'parado_na_via_limite';
+    if (reason) {
+      out.push({ type: 'trip_end', t: anchor.t, reason });
+      state = 'IDLE';
+      resetTripState();
+      fastRun = [];
+    }
+  }
+
+  return {
+    get state()                {
+      return state;
+    },
+    get anchor()                                  {
+      return anchor ? { lat: anchor.lat, lon: anchor.lon, t: anchor.t } : null;
+    },
+
+    /** Alimenta um ponto de GPS. Devolve os eventos gerados. */
+    push(f     )                  {
+      const out                  = [];
+      if (last && f.t <= last.t) return out;
+
+      // silêncio longo do GPS: a viagem anterior acabou no último ponto conhecido
+      if (state === 'IN_TRIP' && last && (f.t - last.t) / 1000 >= cfg.trip.maxSilenceS) {
+        out.push({ type: 'trip_end', t: last.t, reason: 'sem_sinal' });
+        state = 'IDLE';
+        resetTripState();
+        fastRun = [];
+      }
+
+      const v = speedOf(f, last);
+
+      if (state === 'IDLE') {
+        if (v >= startSpeed) {
+          fastRun.push(f);
+          const spanS = (f.t - fastRun[0].t) / 1000;
+          if (spanS >= cfg.trip.startSustainS || fastRun.length >= cfg.trip.startMinFixes) {
+            state = 'IN_TRIP';
+            out.push({ type: 'trip_start', t: fastRun[0].t });
+            fastRun = [];
+            anchor = f;
+          }
+        } else {
+          fastRun = [];
+        }
+      } else {
+        if (!anchor || haversineM(anchor, f) > cfg.trip.endRadiusM) {
+          anchor = f;
+          hint = null;
+          hintRequested = false;
+        }
+        evaluateEnd(f.t, out);
+      }
+
+      last = f;
+      return out;
+    },
+
+    /** Reavalia o fim por tempo, sem ponto novo (chamar periodicamente ao vivo). */
+    tick(now        )                  {
+      const out                  = [];
+      evaluateEnd(now, out);
+      return out;
+    },
+
+    /** Resposta à pergunta "need_road_hint". */
+    setRoadHint(h          , now         )                  {
+      hint = h;
+      const out                  = [];
+      evaluateEnd(now ?? last?.t ?? Date.now(), out);
+      return out;
+    },
+
+    /** Começo manual ("Iniciar caçada"). */
+    startManual(t        )                  {
+      if (state === 'IN_TRIP') return [];
+      state = 'IN_TRIP';
+      resetTripState();
+      fastRun = [];
+      return [{ type: 'trip_start', t }];
+    },
+
+    /** Encerramento manual. */
+    endManual(t        )                  {
+      if (state !== 'IN_TRIP') return [];
+      state = 'IDLE';
+      resetTripState();
+      return [{ type: 'trip_end', t, reason: 'manual' }];
+    },
+  };
+}
+
+                                                                 
+
+                                                                                               
+
+/** Versão em lote: separa uma lista de pontos em viagens. `hintFor` responde se o ponto é via. */
+function splitTrips(
+  fixes       ,
+  hintFor                          = () => 'unknown',
+  cfg         = DEFAULT_CONFIG,
+)               {
+  const det = createTripDetector(cfg);
+  const trips               = [];
+  let open                = null;
+  const handle = (evs                 ) => {
+    for (const e of evs) {
+      if (e.type === 'trip_start') open = e.t;
+      else if (e.type === 'trip_end' && open !== null) {
+        trips.push({ startT: open, endT: e.t, reason: e.reason });
+        open = null;
+      } else if (e.type === 'need_road_hint') {
+        handle(det.setRoadHint(hintFor(e), e.t));
+      }
+    }
+  };
+  const sorted = [...fixes].sort((a, b) => a.t - b.t);
+  for (const f of sorted) handle(det.push(f));
+  if (open !== null && sorted.length) trips.push({ startT: open, endT: sorted[sorted.length - 1].t, reason: 'fim_dos_dados' });
+  return trips;
+}
+
+return { createTripDetector, splitTrips };
+});
+
+__def('episodes', function () {
+const { DEFAULT_CONFIG } = __req('config');
+const { centroid, haversineM } = __req('geo');
+                                                    
+
+                                    
+
+/**
+ * Camada 3 — episódios de lentidão.
+ * Um "intervalo" vai do ponto i ao i+1 e herda a velocidade suavizada do ponto i.
+ * Intervalos lentos (< 8 km/h, P-01) consecutivos formam um trecho. Trechos separados
+ * por arrancadas curtas (≤ 15 s e ≤ 100 m) são unidos: é o "anda e para" do engarrafamento.
+ */
+function findSlowEpisodes(fixes            , cfg         = DEFAULT_CONFIG)            {
+  const n = fixes.length;
+  if (n < 2) return [];
+  const slow = cfg.episode.slowKmh / 3.6;
+
+  const dt = (i        ) => Math.min((fixes[i + 1].t - fixes[i].t) / 1000, cfg.episode.maxIntervalS);
+
+  // 1) trechos lentos crus (índices de ponto: s..e, e = ponto final do último intervalo)
+  const runs        = [];
+  let cur             = null;
+  for (let i = 0; i < n - 1; i++) {
+    if (fixes[i].v < slow) {
+      if (cur) cur.e = i + 1;
+      else cur = { s: i, e: i + 1 };
+    } else if (cur) {
+      runs.push(cur);
+      cur = null;
+    }
+  }
+  if (cur) runs.push(cur);
+
+  // 2) une o "anda e para"
+  const merged        = [];
+  for (const r of runs) {
+    const prev = merged[merged.length - 1];
+    if (prev) {
+      const gapS = (fixes[r.s].t - fixes[prev.e].t) / 1000;
+      let gapM = 0;
+      for (let i = prev.e; i < r.s; i++) gapM += haversineM(fixes[i], fixes[i + 1]);
+      if (gapS <= cfg.episode.mergeGapS && gapM <= cfg.episode.mergeGapM) {
+        prev.e = r.e;
+        continue;
+      }
+    }
+    merged.push({ ...r });
+  }
+
+  // 3) métricas
+  return merged.map((r) => measure(fixes, r, dt, cfg));
+}
+
+function measure(fixes            , r     , dt                       , cfg        )          {
+  const stopped = cfg.episode.stoppedKmh / 3.6;
+  let durationS = 0;
+  let stoppedS = 0;
+  let maxStoppedRunS = 0;
+  let stoppedRun = 0;
+  let stopGoCount = 0;
+  let distanceM = 0;
+  let hasGap = false;
+  let wasStopped = false;
+
+  for (let i = r.s; i < r.e; i++) {
+    const d = dt(i);
+    if ((fixes[i + 1].t - fixes[i].t) / 1000 > cfg.episode.maxIntervalS) hasGap = true;
+    durationS += d;
+    distanceM += haversineM(fixes[i], fixes[i + 1]);
+    const isStopped = fixes[i].v < stopped;
+    if (isStopped) {
+      stoppedS += d;
+      stoppedRun += d;
+      maxStoppedRunS = Math.max(maxStoppedRunS, stoppedRun);
+    } else {
+      if (wasStopped) stopGoCount++;
+      stoppedRun = 0;
+    }
+    wasStopped = isStopped;
+  }
+
+  // maior janela em que tudo ficou dentro de um raio pequeno (= "não andou 1 metro", com ruído)
+  // prefixo de tempo para somar intervalos em O(1)
+  const pre           = [0];
+  for (let i = r.s; i < r.e; i++) pre.push(pre[pre.length - 1] + dt(i));
+  const spanS = (from        , to        ) => pre[to - r.s] - pre[from - r.s];
+  let maxStillS = 0;
+  let a = r.s;
+  for (let b = r.s; b <= r.e; b++) {
+    while (a < b && haversineM(fixes[a], fixes[b]) > cfg.episode.stillRadiusM) a++;
+    maxStillS = Math.max(maxStillS, spanS(a, b));
+  }
+
+  // centro = ponto REAL do trajeto mais próximo da média. A média pura de um trecho em curva
+  // cai fora da pista (ex.: alça de viaduto) e o mapa diria "nenhuma via por perto".
+  const pts = fixes.slice(r.s, r.e + 1);
+  const mean = centroid(pts);
+  let center = pts[0];
+  let best = Infinity;
+  for (const p of pts) {
+    const d = haversineM(p, mean);
+    if (d < best) {
+      best = d;
+      center = p;
+    }
+  }
+  return {
+    startIdx: r.s,
+    endIdx: r.e,
+    startT: fixes[r.s].t,
+    endT: fixes[r.e].t,
+    durationS: round1(durationS),
+    stoppedS: round1(stoppedS),
+    maxStoppedRunS: round1(maxStoppedRunS),
+    maxStillS: round1(maxStillS),
+    stopGoCount,
+    distanceM: round1(distanceM),
+    avgKmh: durationS > 0 ? round1((distanceM / durationS) * 3.6) : 0,
+    center: { lat: center.lat, lon: center.lon },
+    hasGap,
+  };
+}
+
+const round1 = (x        ) => Math.round(x * 10) / 10;
+
+return { findSlowEpisodes };
+});
+
+__def('roadContext', function () {
+const { DEFAULT_CONFIG } = __req('config');
+const { haversineM, isClosed, pointInPolygon, pointToPolylineM } = __req('geo');
+                                                                                           
+
+/**
+ * Camada 4 — contexto do mapa (OpenStreetMap).
+ * A consulta HTTP fica em src/providers/overpass.ts; aqui só tem lógica pura:
+ * montar a consulta e interpretar a resposta.
+ */
+
+/** Vias públicas onde carro circula. */
+const PUBLIC_HIGHWAYS = new Set([
+  'motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link',
+  'secondary', 'secondary_link', 'tertiary', 'tertiary_link', 'unclassified',
+  'residential', 'living_street', 'road', 'busway', 'service',
+]);
+
+/** Tipos de "service" que NÃO são via pública. */
+const PRIVATE_SERVICE = new Map                       ([
+  ['parking_aisle', 'estacionamento'],
+  ['drive-through', 'drive_thru'],
+  ['driveway', 'via_privada'],
+]);
+
+const PRIVATE_ACCESS = new Set(['private', 'customers', 'no', 'delivery']);
+
+/** Trilhos onde a pessoa estaria DENTRO do trem (bonde/VLT anda na rua, fica de fora). */
+const RAILWAYS = new Set(['rail', 'subway', 'light_rail', 'narrow_gauge', 'monorail']);
+
+const GATES = new Set(['gate', 'lift_gate', 'swing_gate', 'sliding_gate', 'entrance']);
+
+const CLASS_RANK                            = {
+  motorway: 7, trunk: 6, primary: 5, secondary: 4, tertiary: 3, residential: 2, service: 1, other: 0,
+};
+
+/** Velocidade típica de fluxo livre por tipo de via (km/h), quando não há limite no mapa. */
+const TYPICAL_FREEFLOW_KMH                            = {
+  motorway: 90, trunk: 70, primary: 55, secondary: 45, tertiary: 40, residential: 30, service: 20, other: 40,
+};
+
+function normalizeClass(highway        )            {
+  const h = highway.replace(/_link$/, '');
+  if (h === 'motorway' || h === 'trunk' || h === 'primary' || h === 'secondary' || h === 'tertiary') return h;
+  if (h === 'residential' || h === 'living_street' || h === 'unclassified') return 'residential';
+  if (h === 'service') return 'service';
+  return 'other';
+}
+
+/** "60", "60 km/h", "40 mph" → km/h */
+function parseMaxspeed(v                    )                {
+  if (!v) return null;
+  const m = /^\s*(\d+(?:\.\d+)?)\s*(mph|km\/h|kmh)?/i.exec(v);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return m[2]?.toLowerCase() === 'mph' ? Math.round(n * 1.609) : n;
+}
+
+/** Consulta Overpass QL: vias e tudo que pode explicar uma parada, num raio do ponto. */
+function buildOverpassQuery(lat        , lon        , cfg         = DEFAULT_CONFIG)         {
+  const R = cfg.context.queryRadiusM;
+  const S = cfg.context.signalRadiusM;
+  const T = Math.max(cfg.context.tollRadiusM, R);
+  const p = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+  return [
+    '[out:json][timeout:12];',
+    `is_in(${p})->.inside;`,
+    '(',
+    `  way(around:${R},${p})["highway"];`,
+    `  node(around:${S},${p})["highway"="traffic_signals"];`,
+    `  node(around:${S},${p})["crossing"="traffic_signals"];`,
+    `  node(around:${T},${p})["barrier"];`,
+    `  way(around:${R},${p})["railway"];`,
+    `  way(around:${R},${p})["route"="ferry"];`,
+    `  nwr(around:${R},${p})["amenity"~"^(parking|fuel|car_wash|ferry_terminal)$"];`,
+    `  nwr(around:${R},${p})["shop"~"^(car_repair|tyres)$"];`,
+    `  area.inside["amenity"~"^(parking|fuel|car_wash|ferry_terminal)$"];`,
+    `  area.inside["shop"~"^(car_repair|tyres)$"];`,
+    ');',
+    'out tags geom;',
+  ].join('\n');
+}
+
+                                            
+                   
+                                             
+             
+               
+               
+                                
+                                
+                                                                            
+  
+
+                                                      
+
+/** Que tipo de "lugar onde se para" essa tag representa. */
+function areaKind(tags                        )                  {
+  const a = tags.amenity;
+  if (a === 'parking') return /underground|multi-storey|rooftop/.test(tags.parking ?? '') ? null : 'parking';
+  if (a === 'fuel') return 'fuel';
+  if (a === 'car_wash' || tags.shop === 'car_repair' || tags.shop === 'tyres') return 'auto';
+  if (a === 'ferry_terminal') return 'ferry';
+  return null;
+}
+
+const geomOf = (g                                )           =>
+  (g ?? []).filter((x)               => !!x).map((x) => ({ lat: x.lat, lon: x.lon }));
+
+const minOrNull = (a               , b        ) => (a === null || b < a ? b : a);
+
+/**
+ * A resposta do Overpass é confiável? Servidores com problema respondem "200 OK" com uma
+ * página HTML de erro, ou JSON com `remark: "runtime error…"` e a lista vazia. Ler isso
+ * como "nenhuma via por perto" descartaria trânsito de verdade. Devolve o motivo, ou null se ok.
+ * (Visto em 18/12/2026: espelhos respondendo "open64: No such file or directory".)
+ */
+function overpassProblem(text        )                {
+  const t = text.trimStart();
+  if (!t.startsWith('{')) {
+    const plain = t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+    const m = /Error\s*:\s*(.{0,160})/.exec(plain);
+    return m ? `erro do servidor: ${m[1].trim()}` : 'resposta não é JSON';
+  }
+  try {
+    const j = JSON.parse(t)                                           ;
+    if (!Array.isArray(j.elements)) return 'JSON sem "elements"';
+    if (j.remark && /error|timed out|out of memory/i.test(j.remark)) return `consulta incompleta: ${j.remark.slice(0, 160)}`;
+    return null;
+  } catch {
+    return 'JSON inválido';
+  }
+}
+
+/** Interpreta a resposta do Overpass e decide se o ponto está numa via pública. */
+function parseOverpass(json         , p        , cfg         = DEFAULT_CONFIG, source = 'osm')              {
+  const elements               = (json                               )?.elements ?? [];
+
+  let nearestPublic                                                                                     = null;
+  let nearestPrivate                                              = null;
+  const inside                            = { parking: false, fuel: false, auto: false, ferry: false };
+  let signalM                = null;
+  let tollM                = null;
+  let gateM                = null;
+  let railM                = null;
+  let ferryM                = null;
+
+  const considerArea = (tags                        , polygons            , node         ) => {
+    const kind = areaKind(tags);
+    if (!kind) return;
+    let isIn = polygons.some((poly) => poly.length >= 4 && pointInPolygon(p, poly));
+    if (!isIn && node) isIn = haversineM(p, node) <= 15;
+    if (isIn) inside[kind] = true;
+  };
+
+  for (const el of elements) {
+    const tags = el.tags ?? {};
+
+    if (el.type === 'node' && el.lat != null && el.lon != null) {
+      const pos = { lat: el.lat, lon: el.lon };
+      const d = haversineM(p, pos);
+      if ((tags.highway === 'traffic_signals' || tags.crossing === 'traffic_signals') && d <= cfg.context.signalRadiusM) signalM = minOrNull(signalM, d);
+      if (tags.barrier === 'toll_booth' && d <= cfg.context.tollRadiusM) tollM = minOrNull(tollM, d);
+      if (tags.barrier && GATES.has(tags.barrier) && d <= cfg.context.gateRadiusM) gateM = minOrNull(gateM, d);
+      considerArea(tags, [], pos);
+      continue;
+    }
+
+    if (el.type === 'way') {
+      const line = geomOf(el.geometry);
+      if (line.length > 0) {
+        if (tags.highway) {
+          const d = pointToPolylineM(p, line);
+          const hw = tags.highway;
+          const privateReason =
+            PRIVATE_SERVICE.get(tags.service ?? '') ??
+            (PRIVATE_ACCESS.has(tags.access ?? '') || PRIVATE_ACCESS.has(tags.motor_vehicle ?? '') ? 'via_privada' : null);
+          if (privateReason && (hw === 'service' || PRIVATE_ACCESS.has(tags.access ?? ''))) {
+            if (!nearestPrivate || d < nearestPrivate.d) nearestPrivate = { d, reason: privateReason };
+          } else if (PUBLIC_HIGHWAYS.has(hw) && tags.area !== 'yes') {
+            const cls = normalizeClass(hw);
+            // empate (vias quase à mesma distância, ex.: marginal e via local): prefere a de maior porte
+            const better =
+              !nearestPublic ||
+              d < nearestPublic.d - 5 ||
+              (Math.abs(d - nearestPublic.d) <= 5 && CLASS_RANK[cls] > CLASS_RANK[nearestPublic.cls]);
+            if (better) nearestPublic = { d, cls, name: tags.name ?? tags.ref ?? null, maxspeed: parseMaxspeed(tags.maxspeed) };
+          }
+        }
+        if (tags.railway && RAILWAYS.has(tags.railway)) railM = minOrNull(railM, pointToPolylineM(p, line));
+        if (tags.route === 'ferry') ferryM = minOrNull(ferryM, pointToPolylineM(p, line));
+        if (isClosed(line)) considerArea(tags, [line]);
+      }
+      continue;
+    }
+
+    if (el.type === 'relation') {
+      considerArea(tags, (el.members ?? []).filter((m) => m.role === 'outer').map((m) => geomOf(m.geometry)));
+    } else if (el.type === 'area') {
+      // área vinda de is_in(): o ponto já está dentro dela
+      const kind = areaKind(tags);
+      if (kind) inside[kind] = true;
+    }
+  }
+
+  const np = nearestPublic                        ;
+  const npr = nearestPrivate                         ;
+  const publicM = np && np.d <= cfg.context.roadRadiusM ? np.d : null;
+  const tol = cfg.context.onRoadToleranceM;
+  const rM = railM                 ;
+  const fM = ferryM                 ;
+
+  let offRoadReason                       = null;
+  if (publicM === null) {
+    if (rM !== null && rM <= cfg.context.roadRadiusM) offRoadReason = 'ferrovia';
+    else if (inside.ferry || (fM !== null && fM <= cfg.context.roadRadiusM)) offRoadReason = 'balsa';
+    else offRoadReason = 'sem_via_publica';
+  } else if (inside.fuel && publicM > tol) offRoadReason = 'posto';
+  else if (inside.auto && publicM > tol) offRoadReason = 'servico_automotivo';
+  else if (inside.parking && publicM > tol) offRoadReason = 'estacionamento';
+  else if (inside.ferry || (fM !== null && fM + 3 < publicM)) offRoadReason = 'balsa';
+  else if (rM !== null && rM + cfg.context.railMarginM < publicM) offRoadReason = 'ferrovia';
+  else if (npr && npr.d + 3 < publicM) offRoadReason = npr.reason;
+
+  return {
+    status: 'ok',
+    source,
+    verdict: offRoadReason ? 'off_road' : 'public_road',
+    offRoadReason,
+    roadClass: publicM !== null && np ? np.cls : null,
+    roadName: publicM !== null && np ? np.name : null,
+    maxspeedKmh: publicM !== null && np ? np.maxspeed : null,
+    nearestPublicM: np ? round1(np.d) : null,
+    nearestPrivateM: npr ? round1(npr.d) : null,
+    insideParking: inside.parking,
+    insideFuel: inside.fuel,
+    nearTrafficSignal: signalM !== null,
+    trafficSignalM: signalM !== null ? round1(signalM) : null,
+    tollBoothM: tollM !== null ? round1(tollM) : null,
+    gateM: gateM !== null ? round1(gateM) : null,
+    railwayM: rM !== null ? round1(rM) : null,
+  };
+}
+
+/** Estado da via só para exibição: compara a velocidade média com a de fluxo livre. */
+function roadState(avgKmh        , ctx                    )            {
+  if (avgKmh < 3) return 'PARADO';
+  let ff = TYPICAL_FREEFLOW_KMH.other;
+  if (ctx && ctx.status === 'ok' && ctx.roadClass) ff = ctx.maxspeedKmh ? ctx.maxspeedKmh * 0.85 : TYPICAL_FREEFLOW_KMH[ctx.roadClass];
+  const ratio = avgKmh / ff;
+  if (ratio < 0.4) return 'CONGESTIONADO';
+  if (ratio < 0.7) return 'LENTO';
+  return 'LIVRE';
+}
+
+const round1 = (x        ) => Math.round(x * 10) / 10;
+
+return { TYPICAL_FREEFLOW_KMH, normalizeClass, parseMaxspeed, buildOverpassQuery, overpassProblem, parseOverpass, roadState };
+});
+
+__def('scoring', function () {
+const { DEFAULT_CONFIG } = __req('config');
+                                                                                
+
+                                                                           
+
+/** Data/hora local a partir do epoch e do fuso (sem depender do fuso do aparelho). */
+function localParts(t        , utcOffsetMin        )             {
+  const d = new Date(t + utcOffsetMin * 60_000);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return {
+    dayKey: `${y}-${m}-${day}`,
+    weekday: d.getUTCDay(),
+    hour: d.getUTCHours() + d.getUTCMinutes() / 60 + d.getUTCSeconds() / 3600,
+  };
+}
+
+/** P-10 */
+function isPeak(t        , utcOffsetMin        , cfg         = DEFAULT_CONFIG)          {
+  const { weekday, hour } = localParts(t, utcOffsetMin);
+  if (cfg.scoring.peakWeekdaysOnly && (weekday === 0 || weekday === 6)) return false;
+  return cfg.scoring.peakWindows.some((w) => hour >= w.fromHour && hour < w.toHour);
+}
+
+                               
+            
+                       
+                          
+                        
+                   
+  
+
+/** P-10 a P-15: multiplicadores combinados, com teto. */
+function computeMultipliers(inp                 , cfg         = DEFAULT_CONFIG)              {
+  const s = cfg.scoring;
+  const peak = isPeak(inp.t, inp.utcOffsetMin, cfg) ? s.peakMult : 1;
+  const rain = inp.raining ? s.rainMult : 1;
+  const holidayEve = inp.holidayEves.includes(localParts(inp.t, inp.utcOffsetMin).dayKey) ? s.holidayEveMult : 1;
+  const bus = inp.mode === 'bus' ? s.busMult : 1;
+  const raw = round3(peak * rain * holidayEve * bus);
+  const combined = Math.min(raw, s.multCap);
+  return { peak, rain, holidayEve, bus, raw, combined, capped: raw > s.multCap };
+}
+
+                                                                                                     
+
+/** P-04 + P-14. Só episódios de TRÂNSITO pontuam; moto nunca pontua (V-04). */
+function scoreEpisode(
+  ep         ,
+  kind             ,
+  mult             ,
+  mode            ,
+  cfg         = DEFAULT_CONFIG,
+)               {
+  if (kind !== 'TRANSITO' || mode === 'moto') return { countedMin: 0, basePoints: 0, bonus: 0, points: 0 };
+  const countedMin = Math.round((ep.durationS / 60) * 100) / 100;
+  const basePoints = Math.round(countedMin * cfg.scoring.pointsPerMinute * mult.combined);
+  const bonus = ep.maxStoppedRunS >= cfg.scoring.fullStopMinS ? cfg.scoring.fullStopBonus : 0;
+  return { countedMin, basePoints, bonus, points: basePoints + bonus };
+}
+
+                                                                                     
+
+/** P-05: teto diário. As viagens do dia consomem o teto em ordem cronológica. */
+function applyDailyCap(items           , cap         = DEFAULT_CONFIG.scoring.dailyCap)                      {
+  const out = new Map                ();
+  const used = new Map                ();
+  for (const it of [...items].sort((a, b) => a.startT - b.startT)) {
+    const u = used.get(it.dayKey) ?? 0;
+    const award = Math.max(0, Math.min(it.points, cap - u));
+    used.set(it.dayKey, u + award);
+    out.set(it.id, award);
+  }
+  return out;
+}
+
+const round3 = (x        ) => Math.round(x * 1000) / 1000;
+
+return { localParts, isPeak, computeMultipliers, scoreEpisode, applyDailyCap };
+});
+
+__def('classifier', function () {
+const { DEFAULT_CONFIG } = __req('config');
+const { isPeak } = __req('scoring');
+                                                                                                 
+
+const OFF_ROAD_TEXT                                = {
+  sem_via_publica: 'nenhuma via pública por perto',
+  estacionamento: 'dentro de estacionamento',
+  posto: 'dentro de posto de combustível',
+  drive_thru: 'em drive-thru',
+  via_privada: 'em via privada / entrada de garagem',
+  servico_automotivo: 'em lava-rápido, oficina ou borracharia',
+  balsa: 'na balsa / fila da balsa',
+  ferrovia: 'em trem ou metrô (trilho mais perto que a rua)',
+};
+
+                            
+                       
+                                                                           
+                      
+                    
+                                                             
+                               
+  
+
+/**
+ * Decide o que um episódio de lentidão realmente foi.
+ * A ordem das regras importa: a primeira que casar decide.
+ * Lista completa do que "parece trânsito mas não é": docs/COMO-FUNCIONA.md
+ */
+function classifyEpisode(ep         , ctx                    , opts              , cfg         = DEFAULT_CONFIG)                 {
+  const b = cfg.behavior;
+
+  // 1) curto demais: semáforo comum, manobra rápida (P-01 / P-02)
+  if (ep.durationS < cfg.episode.minDurationS) {
+    return { kind: 'CURTO', criterion: 'P-02', reason: `parada de ${Math.round(ep.durationS)} s (< ${cfg.episode.minDurationS} s)` };
+  }
+
+  // 2) sem mapa (sem internet / serviço fora): decide depois
+  if (!ctx || ctx.status !== 'ok') {
+    const why = ctx && ctx.status === 'unavailable' ? ctx.reason : 'mapa não consultado';
+    return { kind: 'PENDENTE', criterion: 'F-02', reason: `aguardando contexto do mapa (${why})` };
+  }
+
+  // 3) fora da via pública: estacionamento, posto, drive-thru, oficina, balsa, trem… (F-02)
+  if (ctx.verdict === 'off_road') {
+    return { kind: 'DESCARTADO', criterion: 'F-02', reason: OFF_ROAD_TEXT[ctx.offRoadReason ?? 'sem_via_publica'] };
+  }
+
+  // 4) semáforo: perto de um, e a parada coube num ciclo (P-02)
+  if (ctx.nearTrafficSignal && ep.durationS < cfg.context.signalMaxS) {
+    return { kind: 'SEMAFORO', criterion: 'P-02', reason: `semáforo a ${Math.round(ctx.trafficSignalM ?? 0)} m, parada de ${Math.round(ep.durationS)} s` };
+  }
+
+  // 5) fila curta de pedágio ou portaria/cancela (P-09) — fila longa de pedágio é trânsito
+  if (ep.durationS < cfg.context.barrierMaxS) {
+    if (ctx.tollBoothM !== null) return { kind: 'BARREIRA', criterion: 'P-09', reason: `pedágio a ${Math.round(ctx.tollBoothM)} m` };
+    if (ctx.gateM !== null) return { kind: 'BARREIRA', criterion: 'P-09', reason: `portão/cancela a ${Math.round(ctx.gateM)} m (portaria)` };
+  }
+
+  // 6) manobra no começo/fim da viagem em rua local: sair da garagem, procurar vaga (P-08)
+  const nearStart = opts.tripStartT !== undefined && (ep.startT - opts.tripStartT) / 1000 <= b.edgeS;
+  const nearEnd = opts.tripEndT !== undefined && (opts.tripEndT - ep.endT) / 1000 <= b.edgeS;
+  const localRoad = ctx.roadClass === 'residential' || ctx.roadClass === 'service';
+  if ((nearStart || nearEnd) && localRoad && ep.durationS <= b.maneuverMaxS) {
+    return {
+      kind: 'MANOBRA',
+      criterion: 'P-08',
+      reason: nearEnd ? 'lentidão na chegada, em rua local (procurando vaga / estacionando)' : 'lentidão na saída, em rua local (manobra / garagem)',
+    };
+  }
+
+  // 7) parado tempo demais sem mover nada, fora do pico: pausa, não trânsito (P-06)
+  if (ep.maxStillS >= cfg.pause.maxStillS && !isPeak(ep.startT, opts.utcOffsetMin, cfg)) {
+    return { kind: 'PAUSA', criterion: 'P-06', reason: `${Math.round(ep.maxStillS / 60)} min sem se mover, fora do horário de pico` };
+  }
+
+  // 8) parada única: ficou imóvel quase o tempo todo e não teve "anda e para".
+  //    Trânsito de verdade arranca e para; quem só encostou (embarque, esperar alguém,
+  //    pane, ligação) fica parado de uma vez. Exceção: o TomTom confirma via congestionada. (P-07)
+  const stillRatio = ep.durationS > 0 ? ep.maxStillS / ep.durationS : 0;
+  const lc = opts.liveCheck;
+  const confirmedJam = !!lc && lc.freeFlowKmh > 0 && lc.currentKmh / lc.freeFlowKmh < b.congestedRatio;
+  if (ep.durationS <= b.singleStopMaxS && stillRatio >= b.singleStopStillRatio && ep.stopGoCount <= b.singleStopMaxStopGo && !confirmedJam) {
+    return {
+      kind: 'PARADA',
+      criterion: 'P-07',
+      reason: `${Math.round(ep.durationS / 60)} min parado de uma vez, sem anda-e-para (embarque, espera ou pane?)`,
+    };
+  }
+
+  // 9) sobrou: lento, numa via pública, tempo suficiente, com cara de trânsito
+  const where = ctx.roadName ? ` em ${ctx.roadName}` : '';
+  return { kind: 'TRANSITO', criterion: 'P-01', reason: `${Math.round(ep.durationS / 60)} min abaixo de ${cfg.episode.slowKmh} km/h${where}` };
+}
+
+return { classifyEpisode };
+});
+
+__def('antifraud', function () {
+const { DEFAULT_CONFIG } = __req('config');
+                                                                                              
+
+/** Sinais de fraude ou de dado ruim. "suspect" segura os pontos; "info" só avisa. */
+function assessFraud(
+  signal             ,
+  fixes            ,
+  episodes                 ,
+  cfg         = DEFAULT_CONFIG,
+  trip                                          ,
+)              {
+  const flags              = [];
+
+  // viagem "de carro" que nunca passou de ~28 km/h: pode ser bicicleta/patinete (F-03).
+  // Só avisa: num dia de trânsito pesado um carro também pode nunca passar disso.
+  if (trip && (trip.mode === 'driver' || trip.mode === 'passenger') && trip.durationS >= cfg.fraud.bikeMinTripS && signal.maxKmh > 0 && signal.maxKmh < cfg.fraud.bikeMaxKmh) {
+    flags.push({
+      code: 'POSSIVEL_BICICLETA',
+      criterion: 'F-03',
+      severity: 'info',
+      detail: `a viagem nunca passou de ${Math.round(signal.maxKmh)} km/h: era carro mesmo?`,
+    });
+  }
+
+  if (signal.mockedCount > 0) {
+    flags.push({
+      code: 'LOCALIZACAO_SIMULADA',
+      criterion: 'F-01',
+      severity: 'suspect',
+      detail: `${signal.mockedCount} ponto(s) marcados pelo Android como localização simulada`,
+    });
+  }
+
+  if (signal.droppedJumps >= cfg.fraud.maxJumps) {
+    flags.push({
+      code: 'SALTOS_DE_GPS',
+      criterion: 'F-01',
+      severity: 'suspect',
+      detail: `${signal.droppedJumps} salto(s) impossível(is) de posição`,
+    });
+  } else if (signal.droppedJumps > 0) {
+    flags.push({ code: 'SALTO_ISOLADO', criterion: 'F-01', severity: 'info', detail: 'um ponto fora da curva foi ignorado' });
+  }
+
+  if (signal.maxKmh > cfg.fraud.impossibleKmh) {
+    flags.push({
+      code: 'VELOCIDADE_IMPOSSIVEL',
+      criterion: 'F-01',
+      severity: 'suspect',
+      detail: `velocidade de ${Math.round(signal.maxKmh)} km/h`,
+    });
+  }
+
+  if (signal.input > 0 && signal.droppedAccuracy / signal.input > 0.5) {
+    flags.push({
+      code: 'SINAL_FRACO',
+      criterion: 'T-05',
+      severity: 'info',
+      detail: `${Math.round((signal.droppedAccuracy / signal.input) * 100)}% dos pontos com precisão ruim`,
+    });
+  }
+
+  // GPS real sempre "treme" alguns centímetros; coordenada idêntica por muito tempo é típica de simulação
+  let frozenS = 0;
+  let maxFrozenS = 0;
+  for (let i = 1; i < fixes.length; i++) {
+    if (fixes[i].lat === fixes[i - 1].lat && fixes[i].lon === fixes[i - 1].lon) {
+      frozenS += fixes[i].dtPrev;
+      maxFrozenS = Math.max(maxFrozenS, frozenS);
+    } else frozenS = 0;
+  }
+  if (maxFrozenS >= cfg.fraud.frozenS) {
+    flags.push({
+      code: 'COORDENADAS_CONGELADAS',
+      criterion: 'F-03',
+      severity: 'info',
+      detail: `${Math.round(maxFrozenS / 60)} min com coordenada exatamente igual`,
+    });
+  }
+
+  // TomTom ao vivo dizia que a via estava livre enquanto o app contava trânsito (F-04)
+  const freeWhileStuck = episodes.filter(
+    (e) =>
+      e.classification.kind === 'TRANSITO' &&
+      e.liveCheck &&
+      e.liveCheck.freeFlowKmh > 0 &&
+      e.liveCheck.currentKmh / e.liveCheck.freeFlowKmh >= cfg.fraud.tomtomFreeRatio,
+  );
+  if (freeWhileStuck.length > 0) {
+    flags.push({
+      code: 'VIA_LIVRE_NO_TOMTOM',
+      criterion: 'F-04',
+      severity: 'suspect',
+      detail: `${freeWhileStuck.length} episódio(s) em via que estava fluindo segundo o TomTom`,
+    });
+  }
+
+  return flags;
+}
+
+return { assessFraud };
+});
+
+__def('pipeline', function () {
+const { assessFraud } = __req('antifraud');
+const { classifyEpisode } = __req('classifier');
+const { DEFAULT_CONFIG } = __req('config');
+const { findSlowEpisodes } = __req('episodes');
+const { haversineM } = __req('geo');
+const { roadState } = __req('roadContext');
+const { computeMultipliers, localParts, scoreEpisode } = __req('scoring');
+const { cleanSignal } = __req('signal');
+             
+          
+            
+              
+                      
+                
+            
+             
+             
+                  
+                    
+
+const ENGINE_VERSION = '0.1.0';
+
+                            
+                             
+                            
+               
+  
+
+async function safeLookup(road                     , lat        , lon        )                       {
+  try {
+    return await road.lookup(lat, lon);
+  } catch (e) {
+    return { status: 'unavailable', source: 'erro', reason: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+async function safeRain(w                             , lat        , lon        , t        )                          {
+  if (!w) return null;
+  try {
+    return await w.isRaining(lat, lon, t);
+  } catch {
+    return null;
+  }
+}
+
+function liveCheckFor(ep         , checks                         )                   {
+  if (!checks?.length) return null;
+  return checks.find((c) => c.t >= ep.startT && c.t <= ep.endT) ?? null;
+}
+
+/**
+ * Processa uma viagem inteira: GPS bruto → pontos limpos → episódios → mapa →
+ * classificação → pontos → antifraude. É determinístico e pode ser reexecutado
+ * a qualquer momento (ex.: episódios PENDENTES quando a internet voltar).
+ */
+async function processTrip(input           , deps               = {})                      {
+  const cfg = deps.cfg ?? DEFAULT_CONFIG;
+  const utcOffsetMin = input.utcOffsetMin ?? cfg.utcOffsetMin;
+  const holidayEves = input.holidayEves ?? [];
+  const notes           = [];
+
+  const { fixes, ...signal } = cleanSignal(input.fixes, cfg);
+  const startT = fixes[0]?.t ?? 0;
+  const endT = fixes[fixes.length - 1]?.t ?? 0;
+  const durationS = Math.max(0, (endT - startT) / 1000);
+  let distanceM = 0;
+  for (let i = 1; i < fixes.length; i++) distanceM += haversineM(fixes[i - 1], fixes[i]);
+
+  if (fixes.length < 2) notes.push('poucos pontos de GPS para avaliar a viagem');
+
+  const raw = findSlowEpisodes(fixes, cfg);
+  let lookups = 0;
+  const episodes                  = [];
+
+  for (const ep of raw) {
+    // só consulta o mapa para episódios que podem pontuar (economiza rede e cota)
+    let ctx                     = null;
+    if (ep.durationS >= cfg.episode.minDurationS) {
+      if (!deps.road) ctx = { status: 'unavailable', source: 'nenhum', reason: 'sem provedor de mapa' };
+      else if (lookups >= cfg.context.maxLookupsPerTrip) ctx = { status: 'unavailable', source: 'limite', reason: 'limite de consultas por viagem' };
+      else {
+        lookups++;
+        ctx = await safeLookup(deps.road, ep.center.lat, ep.center.lon);
+      }
+    }
+
+    const liveCheck = liveCheckFor(ep, input.liveChecks);
+    const classification = classifyEpisode(ep, ctx, { utcOffsetMin, tripStartT: startT, tripEndT: endT, liveCheck }, cfg);
+    const raining = classification.kind === 'TRANSITO' ? await safeRain(deps.weather, ep.center.lat, ep.center.lon, ep.startT) : null;
+    const multipliers = computeMultipliers({ t: ep.startT, utcOffsetMin, raining, holidayEves, mode: input.mode }, cfg);
+    const score = scoreEpisode(ep, classification.kind, multipliers, input.mode, cfg);
+
+    episodes.push({
+      ...ep,
+      context: ctx,
+      classification,
+      roadState: roadState(ep.avgKmh, ctx),
+      raining,
+      multipliers,
+      ...score,
+      liveCheck,
+    });
+  }
+
+  if (input.mode === 'moto') notes.push('moto não pontua no ranking (V-04)');
+
+  const flags = assessFraud(signal, fixes, episodes, cfg, { durationS, mode: input.mode });
+  const suspect = flags.some((f) => f.severity === 'suspect');
+  const pendingCount = episodes.filter((e) => e.classification.kind === 'PENDENTE').length;
+
+  let status             = 'ok';
+  if (suspect) {
+    status = 'held';
+    notes.push('viagem suspeita: pontos retidos para revisão (F-06)');
+  } else if (pendingCount > 0) {
+    status = 'pending';
+    notes.push(`${pendingCount} episódio(s) aguardando o mapa; reprocesse quando houver internet`);
+  }
+
+  const slowMin = episodes.reduce((s, e) => s + e.durationS, 0) / 60;
+  const countedMin = episodes.reduce((s, e) => s + e.countedMin, 0);
+  const points = episodes.reduce((s, e) => s + e.points, 0);
+
+  return {
+    engineVersion: ENGINE_VERSION,
+    id: input.id ?? null,
+    mode: input.mode,
+    startT,
+    endT,
+    dayKey: localParts(startT, utcOffsetMin).dayKey,
+    durationS: Math.round(durationS),
+    distanceM: Math.round(distanceM),
+    signal,
+    episodes,
+    totals: {
+      slowMin: round2(slowMin),
+      countedMin: round2(countedMin),
+      pendingCount,
+      points,
+      sufferingIndex: durationS > 0 ? round2((countedMin * 60) / durationS) : 0,
+    },
+    fraud: { suspect, flags },
+    status,
+    notes,
+  };
+}
+
+const round2 = (x        ) => Math.round(x * 100) / 100;
+
+return { ENGINE_VERSION, processTrip };
+});
+
+__def('synth', function () {
+/**
+ * Gerador de viagens sintéticas para testar o motor sem sair de casa.
+ * A rota segue para leste a partir do ponto inicial; um ponto a cada `stepS`.
+ */
+const { offsetM } = __req('geo');
+                                                                                                 
+
+                 
+                                             
+                                             
+                               
+                                                                                          
+                                                                                
+
+                         
+                                                       
+                
+                 
+                  
+               
+                   
+                                                                
+                       
+  
+
+const SP         = { lat: -23.5505, lon: -46.6333 };
+
+function synthTrip(segs       , opts           )        {
+  const step = opts.stepS ?? 5;
+  let t = Date.parse(opts.start);
+  let pos = opts.origin ?? SP;
+  const out        = [];
+  const emit = (mps        ) => {
+    out.push({
+      t,
+      lat: pos.lat,
+      lon: pos.lon,
+      acc: opts.acc ?? 6,
+      speed: opts.noGpsSpeed ? null : mps,
+      mocked: opts.mocked ?? false,
+    });
+    pos = offsetM(pos, 0, mps * step);
+    t += step * 1000;
+  };
+  for (const seg of segs) {
+    const n = Math.round(seg.s / step);
+    if (seg.kind === 'stopgo') {
+      const stopN = Math.round((seg.stopS ?? 20) / step);
+      const goN = Math.round((seg.goS ?? 10) / step);
+      const goMps = (seg.goKmh ?? 10) / 3.6;
+      for (let k = 0; k < n; k++) emit(k % (stopN + goN) < stopN ? 0 : goMps);
+    } else {
+      const mps = seg.kind === 'stop' ? 0 : seg.kmh / 3.6;
+      for (let k = 0; k < n; k++) emit(mps);
+    }
+  }
+  // ponto final (chegada)
+  out.push({ t, lat: pos.lat, lon: pos.lon, acc: opts.acc ?? 6, speed: 0, mocked: opts.mocked ?? false });
+  return out;
+}
+
+/* ---------- contextos de mapa prontos ---------- */
+
+const base = {
+  status: 'ok'         ,
+  source: 'mock',
+  maxspeedKmh: null,
+  nearestPrivateM: null,
+  insideParking: false,
+  insideFuel: false,
+  trafficSignalM: null,
+  tollBoothM: null,
+  gateM: null,
+  railwayM: null,
+};
+
+function publicRoad(
+  opts                                                                                                                          = {},
+)              {
+  return {
+    ...base,
+    verdict: 'public_road',
+    offRoadReason: null,
+    roadClass: opts.roadClass ?? 'primary',
+    roadName: opts.name ?? 'Av. Teste',
+    nearestPublicM: 4,
+    nearTrafficSignal: !!opts.signal,
+    trafficSignalM: opts.signal ? 20 : null,
+    tollBoothM: opts.tollM ?? null,
+    gateM: opts.gateM ?? null,
+  };
+}
+
+function parking()              {
+  return { ...base, verdict: 'off_road', offRoadReason: 'estacionamento', roadClass: null, roadName: null, nearestPublicM: 30, nearTrafficSignal: false, insideParking: true };
+}
+
+function driveThru()              {
+  return { ...base, verdict: 'off_road', offRoadReason: 'drive_thru', roadClass: null, roadName: null, nearestPublicM: 18, nearestPrivateM: 3, nearTrafficSignal: false };
+}
+
+/** Responde sempre o mesmo contexto. */
+function fixedRoad(ctx             )                                          {
+  return {
+    calls: 0,
+    async lookup() {
+      this.calls++;
+      return ctx;
+    },
+  };
+}
+
+/** Responde os contextos na ordem das consultas. */
+function seqRoad(list               )                      {
+  let i = 0;
+  return { lookup: async () => list[Math.min(i++, list.length - 1)] };
+}
+
+function offline()                      {
+  return {
+    lookup: async () => {
+      throw new Error('sem internet');
+    },
+  };
+}
+
+function weather(raining                )                  {
+  return { isRaining: async () => raining };
+}
+
+return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offline, weather };
+});
+</script>
+<script>
+/* Traffic Hunter — versão web de teste. Usa o MESMO motor do app (src/core), embutido acima. */
+(function () {
+  'use strict';
+
+  const { processTrip } = __req('pipeline');
+  const { DEFAULT_CONFIG } = __req('config');
+  const { haversineM, geohash } = __req('geo');
+  const { buildOverpassQuery, overpassProblem, parseOverpass } = __req('roadContext');
+  const { applyDailyCap, localParts } = __req('scoring');
+  const S = __req('synth');
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const pad = (n) => String(n).padStart(2, '0');
+  const hhmm = (t) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const ddmm = (t) => { const d = new Date(t); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; };
+  const dur = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${pad(m % 60)}`; };
+  const km = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+  const num = (n) => Math.round(n).toLocaleString('pt-BR');
+  const OFFSET = -new Date().getTimezoneOffset(); // fuso do aparelho, em minutos
+
+  const KIND = {
+    TRANSITO: ['Trânsito', 'var(--red)'], SEMAFORO: ['Semáforo', 'var(--sand)'], CURTO: ['Parada curta', 'var(--dim)'],
+    DESCARTADO: ['Descartado', 'var(--muted)'], PAUSA: ['Pausa', 'var(--cyan)'], PENDENTE: ['Pendente', 'var(--violet)'],
+    PARADA: ['Parada única', 'var(--cyan)'], MANOBRA: ['Manobra', 'var(--muted)'], BARREIRA: ['Pedágio / portaria', 'var(--sand)'],
+  };
+  const MODES = [['driver', 'Dirigindo'], ['passenger', 'Carona'], ['bus', 'Ônibus'], ['moto', 'Moto']];
+
+  /* ================= armazenamento local ================= */
+  const store = {
+    get(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch { return def; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+    del(k) { localStorage.removeItem(k); },
+  };
+  const TRIPS = 'th:trips', DRAFT = 'th:draft', SAFE = 'th:safety';
+
+  function loadTrips() {
+    const trips = store.get(TRIPS, []);
+    // D-01: trajeto bruto some depois de 30 dias (o resultado fica)
+    const limit = Date.now() - 30 * 864e5;
+    let changed = false;
+    for (const t of trips) if (t.fixes && t.createdAt < limit) { delete t.fixes; changed = true; }
+    if (changed) store.set(TRIPS, trips);
+    return trips;
+  }
+  function saveTrips(trips) {
+    // se o navegador ficar sem espaço, remove o trajeto das caçadas mais antigas
+    while (!store.set(TRIPS, trips)) {
+      const old = trips.slice().reverse().find((t) => t.fixes);
+      if (!old) break;
+      delete old.fixes;
+    }
+  }
+
+  /* ================= mapa (OpenStreetMap) e clima ================= */
+  const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  const BUSY = new Set([429, 502, 503, 504]);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let onLookup = null; // callback de progresso
+
+  const webRoad = {
+    async lookup(lat, lon) {
+      const key = 'th:osm:' + geohash(lat, lon, 8);
+      const hit = store.get(key, null);
+      if (hit && Date.now() - hit.at < 30 * 864e5) return { ...hit.ctx, source: 'osm-cache' };
+      onLookup && onLookup();
+      const body = 'data=' + encodeURIComponent(buildOverpassQuery(lat, lon));
+      let last = 'sem resposta';
+      for (let round = 0; round < 2; round++) {
+        if (round) await sleep(4000);
+        for (const url of OVERPASS) {
+          try {
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(20000) });
+            if (!res.ok) { last = 'HTTP ' + res.status; if (BUSY.has(res.status)) continue; else break; }
+            const text = await res.text();
+            const problem = overpassProblem(text);
+            if (problem) { last = problem; continue; } // servidor com defeito: nunca concluir "sem via"
+            const ctx = parseOverpass(JSON.parse(text), { lat, lon }, DEFAULT_CONFIG, 'osm');
+            store.set(key, { at: Date.now(), ctx });
+            return ctx;
+          } catch (e) { last = e.name === 'TimeoutError' ? 'tempo esgotado' : e.message; }
+        }
+      }
+      throw new Error('mapa indisponível (' + last + ')');
+    },
+  };
+
+  const webWeather = {
+    async isRaining(lat, lon, t) {
+      const hour = Math.floor(t / 36e5) * 3600;
+      const key = `th:wx:${lat.toFixed(2)},${lon.toFixed(2)}:${hour}`;
+      const hit = store.get(key, undefined);
+      if (hit !== undefined) return hit;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=precipitation&past_days=2&forecast_days=1&timezone=GMT&timeformat=unixtime`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      if (!res.ok) return null;
+      const j = await res.json();
+      const i = (j.hourly?.time ?? []).indexOf(hour);
+      const mm = i >= 0 ? j.hourly.precipitation[i] : null;
+      const v = mm == null ? null : mm >= DEFAULT_CONFIG.scoring.rainMinMm;
+      store.set(key, v);
+      return v;
+    },
+  };
+
+  /* ================= cenários do simulador ================= */
+  const CTX = {
+    avenida: () => S.publicRoad({ name: 'Av. Simulada' }),
+    residencial: () => S.publicRoad({ name: 'Rua Simulada', roadClass: 'residential' }),
+    semaforo: () => S.publicRoad({ name: 'Av. Simulada', signal: true }),
+    pedagio: () => S.publicRoad({ name: 'Rodovia Simulada', roadClass: 'motorway', tollM: 30 }),
+    portaria: () => S.publicRoad({ name: 'Rua do Condomínio', gateM: 8 }),
+    estacionamento: () => S.parking(),
+    drive: () => S.driveThru(),
+    trem: () => ({ ...S.publicRoad(), verdict: 'off_road', offRoadReason: 'ferrovia', roadClass: null, roadName: null, railwayM: 3 }),
+  };
+  const PRESETS = [
+    { id: 'jam', name: 'Engarrafamento de 12 min', desc: 'devagar a 4 km/h numa avenida', segs: [['drive', 40, 120], ['crawl', 4, 720], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
+    { id: 'stopgo', name: 'Anda e para, 10 min', desc: '20 s parado, 10 s andando, repetindo', segs: [['drive', 40, 120], ['stopgo', 10, 600], ['drive', 40, 120]], ctx: 'avenida', hour: '08:00' },
+    { id: 'lights', name: '3 semáforos', desc: 'paradas de 45 s, 50 s e 80 s', segs: [['drive', 40, 120], ['stop', 0, 45], ['drive', 40, 120], ['stop', 0, 50], ['drive', 40, 120], ['stop', 0, 80], ['drive', 40, 120]], ctx: 'semaforo', hour: '14:00' },
+    { id: 'drop', name: 'Deixar alguém (3 min parado)', desc: 'parado de uma vez, sem anda e para', segs: [['drive', 40, 120], ['stop', 0, 180], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
+    { id: 'park', name: 'Procurar vaga na chegada', desc: 'devagar em rua residencial no fim', segs: [['drive', 40, 300], ['crawl', 5, 150]], ctx: 'residencial', hour: '14:00' },
+    { id: 'toll', name: 'Fila curta de pedágio', desc: '2 min de anda e para perto da cabine', segs: [['drive', 60, 120], ['stopgo', 6, 120], ['drive', 60, 120]], ctx: 'pedagio', hour: '14:00' },
+    { id: 'mall', name: 'Estacionamento do shopping', desc: '5 min parado dentro do estacionamento', segs: [['drive', 30, 120], ['stop', 0, 300], ['drive', 30, 120]], ctx: 'estacionamento', hour: '14:00' },
+    { id: 'closed', name: 'Via interditada (20 min no pico)', desc: 'tudo parado por acidente', segs: [['drive', 40, 120], ['stop', 0, 1200], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
+    { id: 'pause', name: 'Parado 25 min fora do pico', desc: 'parece que estacionou na rua', segs: [['drive', 30, 60], ['stop', 0, 1500], ['drive', 30, 60]], ctx: 'avenida', hour: '14:00' },
+  ];
+
+  function segsToSynth(segs) {
+    return segs.map(([kind, kmh, s]) =>
+      kind === 'stopgo' ? { kind, s, stopS: 20, goS: 10, goKmh: kmh || 10 } : kind === 'stop' ? { kind, s } : { kind, kmh, s },
+    );
+  }
+  function simStart(hour) {
+    // próxima terça-feira passada, no horário escolhido (dia útil)
+    const d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() + 5) % 7)); // última terça (ou hoje)
+    const [h, m] = hour.split(':').map(Number);
+    d.setHours(h, m, 0, 0);
+    return d.toISOString();
+  }
+
+  /* ================= processamento ================= */
+  async function runEngine(trip) {
+    const deps =
+      trip.source === 'sim'
+        ? { road: S.fixedRoad(CTX[trip.sim.ctx]()), weather: S.weather(!!trip.sim.rain) }
+        : { road: webRoad, weather: webWeather };
+    return processTrip({ id: trip.id, fixes: trip.fixes, mode: trip.mode, utcOffsetMin: OFFSET }, deps);
+  }
+
+  async function processAndShow(trip, statusEl) {
+    let n = 0;
+    onLookup = () => { n++; if (statusEl) statusEl.innerHTML = `<span class="spinner"></span>consultando o mapa (${n})…`; };
+    try {
+      trip.result = await runEngine(trip);
+    } finally {
+      onLookup = null;
+    }
+    const trips = loadTrips().filter((t) => t.id !== trip.id);
+    trips.unshift(trip);
+    saveTrips(trips.slice(0, 60));
+    showResult(trip.id);
+  }
+
+  function awardedMap(trips) {
+    const real = trips.filter((t) => t.source !== 'sim' && t.result && t.result.status === 'ok');
+    return applyDailyCap(real.map((t) => ({ id: t.id, dayKey: t.result.dayKey, startT: t.result.startT, points: t.result.totals.points })), DEFAULT_CONFIG.scoring.dailyCap);
+  }
+
+  /* ================= telas ================= */
+  function show(id) {
+    for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
+    $('backBtn').style.display = id === 'home' ? 'none' : 'block';
+    window.scrollTo(0, 0);
+    if (id === 'home') renderHome();
+  }
+  $('backBtn').onclick = () => show('home');
+
+  function renderHome() {
+    const trips = loadTrips();
+    const aw = awardedMap(trips);
+    const today = localParts(Date.now(), OFFSET).dayKey;
+    const wd = (new Date().getDay() + 6) % 7;
+    const weekStart = localParts(Date.now() - wd * 864e5, OFFSET).dayKey;
+    let week = 0, tday = 0, wmin = 0;
+    for (const t of trips) {
+      if (t.source === 'sim' || !t.result) continue;
+      const k = t.result.dayKey;
+      if (k >= weekStart) { week += aw.get(t.id) ?? 0; wmin += t.result.totals.countedMin; }
+      if (k === today) tday += aw.get(t.id) ?? 0;
+    }
+    $('weekPts').textContent = num(week);
+    $('todayPts').textContent = num(tday);
+    $('weekMin').textContent = dur(wmin * 60);
+
+    $('tripList').innerHTML = trips.length
+      ? trips.slice(0, 30).map((t) => {
+          const r = t.result;
+          const pts = t.source === 'sim' ? r.totals.points : aw.get(t.id) ?? 0;
+          const tag = t.source === 'sim' ? 'simulação' : t.source === 'gpx' ? 'GPX' : 'GPS';
+          return `<div class="item" data-id="${esc(t.id)}"><div class="t"><b>${esc(t.title || (ddmm(r.startT) + ' · ' + hhmm(r.startT)))}</b><span>${tag} · ${dur(r.totals.countedMin * 60)} preso · ${statusText(r)}</span></div><div class="pts">+${num(pts)}</div></div>`;
+        }).join('')
+      : '<p style="margin-top:8px">Nenhuma ainda. Comece pelo simulador.</p>';
+    for (const el of document.querySelectorAll('#tripList .item')) el.onclick = () => showResult(el.dataset.id);
+
+    const draft = store.get(DRAFT, null);
+    $('draftBox').innerHTML = draft && draft.fixes?.length > 1
+      ? `<div class="card"><div class="eyebrow">Caçada interrompida</div><p style="margin:6px 0 10px">Achei uma caçada de ${hhmm(draft.startedAt)} com ${draft.fixes.length} pontos que não foi encerrada.</p><button class="btn primary" id="draftGo">Processar agora</button><button class="btn" id="draftDel">Descartar</button></div>`
+      : '';
+    if ($('draftGo')) {
+      $('draftGo').onclick = () => finishHunt(draft);
+      $('draftDel').onclick = () => { store.del(DRAFT); renderHome(); };
+    }
+  }
+
+  function statusText(r) {
+    if (r.status === 'held') return 'em revisão';
+    if (r.status === 'pending') return 'aguardando mapa';
+    return 'ok';
+  }
+
+  function routeSvg(fixes, episodes, w = 520, h = 220) {
+    if (!fixes || fixes.length < 2) return '';
+    const pad = 16;
+    let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
+    for (const f of fixes) { a = Math.min(a, f.lat); b = Math.max(b, f.lat); c = Math.min(c, f.lon); d = Math.max(d, f.lon); }
+    const kx = Math.cos(((a + b) / 2) * Math.PI / 180);
+    const sx = Math.max((d - c) * kx, 1e-6), sy = Math.max(b - a, 1e-6);
+    const sc = Math.min((w - 2 * pad) / sx, (h - 2 * pad) / sy);
+    const ox = (w - sx * sc) / 2, oy = (h - sy * sc) / 2;
+    const P = (f) => `${(ox + (f.lon - c) * kx * sc).toFixed(1)},${(oy + (b - f.lat) * sc).toFixed(1)}`;
+    const step = Math.max(1, Math.floor(fixes.length / 500));
+    const pts = fixes.filter((_, i) => i % step === 0 || i === fixes.length - 1).map(P).join(' ');
+    const segs = episodes.filter((e) => e.classification.kind !== 'CURTO').map((e) => {
+      const s = fixes.filter((f) => f.t >= e.startT && f.t <= e.endT);
+      return s.length > 1 ? `<polyline points="${s.map(P).join(' ')}" stroke="${KIND[e.classification.kind][1]}" stroke-width="6" stroke-linecap="round" fill="none"/>` : '';
+    }).join('');
+    const [fx, fy] = P(fixes[0]).split(','), [lx, ly] = P(fixes[fixes.length - 1]).split(',');
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;border-radius:16px;background:var(--card2);margin-bottom:12px"><polyline points="${pts}" stroke="var(--lime)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85"/>${segs}<circle cx="${fx}" cy="${fy}" r="5" fill="var(--text)"/><circle cx="${lx}" cy="${ly}" r="6" fill="var(--orange)"/></svg>`;
+  }
+
+  function showResult(id) {
+    const trips = loadTrips();
+    const trip = trips.find((t) => t.id === id);
+    if (!trip) return show('home');
+    const r = trip.result;
+    const aw = awardedMap(trips);
+    const awarded = trip.source === 'sim' ? r.totals.points : aw.get(trip.id) ?? 0;
+    const shown = r.episodes.filter((e) => e.classification.kind !== 'CURTO');
+    const curtos = r.episodes.length - shown.length;
+
+    const eps = shown.map((e) => {
+      const [label, color] = KIND[e.classification.kind];
+      const m = e.multipliers;
+      const ctx = e.context && e.context.status === 'ok' ? e.context : null;
+      const pills = [
+        `<span class="pill">${esc(e.roadState)}</span>`,
+        e.stopGoCount ? `<span class="pill">anda-e-para ×${e.stopGoCount}</span>` : '',
+        m.peak > 1 ? '<span class="pill" style="color:var(--orange)">pico ×1,2</span>' : '',
+        m.rain > 1 ? '<span class="pill" style="color:var(--cyan)">chuva ×1,3</span>' : '',
+        m.bus > 1 ? '<span class="pill" style="color:var(--orange)">ônibus ×1,2</span>' : '',
+        e.bonus ? `<span class="pill" style="color:var(--lime)">parado total +${e.bonus}</span>` : '',
+        ctx && ctx.roadName ? `<span class="pill">${esc(ctx.roadName)}</span>` : '',
+        ctx && ctx.nearTrafficSignal ? `<span class="pill">semáforo ${Math.round(ctx.trafficSignalM)} m</span>` : '',
+      ].join('');
+      return `<div class="ep"><div class="dot" style="background:${color}"></div><div style="flex:1"><div class="head"><b>${label} · ${dur(e.durationS)}</b>${e.points ? `<b style="color:var(--orange)">+${e.points}</b>` : ''}</div><p>${hhmm(e.startT)} · ${esc(e.classification.reason)} (${e.classification.criterion})</p>${pills}</div></div>`;
+    }).join('');
+
+    const flags = [...r.fraud.flags.map((f) => `${f.severity === 'suspect' ? '⚠️' : 'ℹ️'} ${esc(f.detail)} (${f.criterion})`), ...r.notes.map((n) => '• ' + esc(n))];
+
+    $('result').innerHTML = `
+      <div class="card glow">
+        <div class="eyebrow">${trip.source === 'sim' ? 'Simulação · ' + esc(trip.title) : ddmm(r.startT) + ' · ' + hhmm(r.startT) + '–' + hhmm(r.endT)}</div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="big" style="color:var(--orange)">+${num(awarded)}</span><span class="muted">pontos</span></div>
+        ${awarded !== r.totals.points ? `<p>${r.status === 'held' ? r.totals.points + ' calculados, retidos para revisão' : r.status === 'pending' ? 'parte da viagem aguardando o mapa' : r.totals.points + ' calculados; teto diário de 600 aplicado'}</p>` : ''}
+        <div class="row" style="margin-top:12px">
+          <div class="stat"><b style="color:var(--red)">${dur(r.totals.countedMin * 60)}</b><span>preso</span></div>
+          <div class="stat"><b>${dur(r.durationS)}</b><span>viagem</span></div>
+          <div class="stat"><b>${km(r.distanceM)}</b><span>distância</span></div>
+          <div class="stat"><b>${Math.round(r.totals.sufferingIndex * 100)}%</b><span>sofrimento</span></div>
+        </div>
+      </div>
+      ${routeSvg(trip.fixes, r.episodes)}
+      <div class="card"><div class="eyebrow m">Como você estava?</div><div class="seg" id="modeSeg">${MODES.map(([v, l]) => `<button data-m="${v}" class="${trip.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div><div class="status" id="resStatus"></div></div>
+      ${flags.length ? `<div class="card"><div class="eyebrow ${r.fraud.suspect ? '' : 'm'}">Observações</div>${flags.map((f) => `<p style="margin-top:8px">${f}</p>`).join('')}</div>` : ''}
+      <div class="card"><div class="eyebrow m">O que o caçador viu (${shown.length})</div>${eps || '<p style="margin-top:8px">Nenhuma lentidão relevante. Trânsito livre!</p>'}${curtos ? `<p style="margin-top:10px;font-size:12px">+ ${curtos} parada(s) curta(s) de menos de 1 min, ignoradas</p>` : ''}</div>
+      ${trip.source !== 'sim' ? '<button class="btn" id="reBtn">Reprocessar (consulta o mapa de novo)</button><button class="btn" id="gpxOut">Baixar GPX</button>' : ''}
+      <button class="btn danger" id="delBtn">Apagar</button>`;
+
+    for (const b of document.querySelectorAll('#modeSeg button')) {
+      b.onclick = async () => {
+        if (!trip.fixes) return alert('O trajeto desta caçada já foi apagado (30 dias).');
+        trip.mode = b.dataset.m;
+        await processAndShow(trip, $('resStatus'));
+      };
+    }
+    if ($('reBtn')) $('reBtn').onclick = async () => {
+      if (!trip.fixes) return alert('O trajeto desta caçada já foi apagado (30 dias).');
+      for (const e of r.episodes) if (e.context?.status === 'ok') store.del('th:osm:' + geohash(e.center.lat, e.center.lon, 8));
+      await processAndShow(trip, $('resStatus'));
+    };
+    if ($('gpxOut')) $('gpxOut').onclick = () => downloadGpx(trip);
+    $('delBtn').onclick = () => {
+      if (!confirm('Apagar esta caçada?')) return;
+      saveTrips(loadTrips().filter((t) => t.id !== trip.id));
+      show('home');
+    };
+    show('result');
+  }
+
+  function downloadGpx(trip) {
+    if (!trip.fixes) return alert('O trajeto desta caçada já foi apagado (30 dias).');
+    const pts = trip.fixes.map((f) => `<trkpt lat="${f.lat}" lon="${f.lon}"><time>${new Date(f.t).toISOString()}</time>${f.speed != null ? `<speed>${f.speed}</speed>` : ''}</trkpt>`).join('\n');
+    const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Traffic Hunter web"><trk><name>${trip.id}</name><trkseg>\n${pts}\n</trkseg></trk></gpx>`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
+    a.download = `traffic-hunter-${trip.id}.gpx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  /* ================= simulador ================= */
+  function renderSim() {
+    $('presetList').innerHTML = PRESETS.map((p) => `<div class="preset" data-p="${p.id}"><div><b>${p.name}</b><span>${p.desc} · ${p.hour}</span></div><div class="go">›</div></div>`).join('');
+    for (const el of document.querySelectorAll('.preset')) el.onclick = () => runPreset(PRESETS.find((p) => p.id === el.dataset.p));
+    if (!$('segRows').children.length) {
+      addSegRow('drive', 40, 120);
+      addSegRow('stopgo', 10, 300);
+      addSegRow('drive', 40, 120);
+    }
+  }
+  function addSegRow(kind = 'drive', kmh = 40, s = 120) {
+    const row = document.createElement('div');
+    row.className = 'segrow';
+    row.innerHTML = `<select><option value="drive">Andando</option><option value="crawl">Devagar</option><option value="stopgo">Anda e para</option><option value="stop">Parado</option></select><input type="number" min="0" max="120" value="${kmh}" title="km/h"><input type="number" min="5" max="7200" step="5" value="${s}" title="segundos"><button class="x" title="remover">×</button>`;
+    row.querySelector('select').value = kind;
+    row.querySelector('.x').onclick = () => row.remove();
+    $('segRows').appendChild(row);
+  }
+  $('addSeg').onclick = () => addSegRow('stop', 0, 60);
+  $('segRows').insertAdjacentHTML('beforebegin', '<div class="segrow muted" style="font-size:11px"><span>trecho</span><span>km/h</span><span>segundos</span><span></span></div>');
+
+  async function runSim({ title, segs, ctx, hour, rain = false, mode = 'driver' }) {
+    const fixes = S.synthTrip(segsToSynth(segs), { start: simStart(hour) });
+    const trip = { id: 'sim-' + Date.now().toString(36), source: 'sim', title, mode, fixes, createdAt: Date.now(), sim: { ctx, rain } };
+    await processAndShow(trip);
+  }
+  const runPreset = (p) => runSim({ title: p.name, segs: p.segs, ctx: p.ctx, hour: p.hour });
+  $('runCustom').onclick = () => {
+    const segs = [...$('segRows').children].map((r) => {
+      const [sel, k, s] = r.querySelectorAll('select,input');
+      return [sel.value, Number(k.value) || 0, Math.max(5, Number(s.value) || 60)];
+    });
+    if (!segs.length) return alert('Adicione pelo menos um trecho.');
+    runSim({ title: 'Cenário próprio', segs, ctx: $('ctxSel').value, hour: $('hourSel').value, rain: $('rainSel').value === '1', mode: $('modeSel').value });
+  };
+  $('simBtn').onclick = () => { renderSim(); show('sim'); };
+
+  /* ================= GPX ================= */
+  $('gpxBtn').onclick = () => $('gpxFile').click();
+  $('gpxFile').onchange = async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    const xml = new DOMParser().parseFromString(await file.text(), 'application/xml');
+    const fixes = [...xml.getElementsByTagName('trkpt')].map((p) => {
+      const t = Date.parse(p.getElementsByTagName('time')[0]?.textContent ?? '');
+      const sp = p.getElementsByTagName('speed')[0]?.textContent;
+      return { t, lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')), speed: sp != null ? Number(sp) : null };
+    }).filter((f) => Number.isFinite(f.t));
+    if (fixes.length < 2) return alert('Não achei pontos com horário nesse GPX.');
+    const trip = { id: 'gpx-' + Date.now().toString(36), source: 'gpx', title: file.name.replace(/\.gpx$/i, ''), mode: 'driver', fixes, createdAt: Date.now() };
+    show('result');
+    $('result').innerHTML = '<div class="card"><h2>Analisando o GPX…</h2><div class="status" id="gpxStatus"><span class="spinner"></span>lendo ' + fixes.length + ' pontos</div></div>';
+    await processAndShow(trip, $('gpxStatus'));
+  };
+
+  /* ================= caçada ao vivo (GPS do celular) ================= */
+  let hunt = null;
+  let wakeLock = null;
+
+  async function keepAwake() {
+    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch { wakeLock = null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!hunt) return;
+    if (document.visibilityState === 'visible') keepAwake();
+    else $('liveWarn').textContent = 'A tela saiu do app: nesta versão web a contagem pausa. Volte para cá.';
+  });
+
+  function speedOf(i) {
+    const f = hunt.fixes[i];
+    if (typeof f.speed === 'number' && f.speed >= 0) return f.speed;
+    const p = hunt.fixes[i - 1];
+    if (!p) return 0;
+    const dt = (f.t - p.t) / 1000;
+    return dt > 0 ? haversineM(p, f) / dt : 0;
+  }
+
+  function updateLive() {
+    const n = hunt.fixes.length;
+    const now = Date.now();
+    let stoppedFor = 0;
+    for (let i = n - 1; i > 0 && speedOf(i) < 0.8; i--) stoppedFor = (hunt.fixes[n - 1].t - hunt.fixes[i - 1].t) / 1000;
+    const canEnd = hunt.passenger || stoppedFor >= 10;
+    $('endBtn').style.display = canEnd ? 'block' : 'none';
+    $('passBtn').style.display = canEnd ? 'none' : 'inline-block';
+    const v = n ? speedOf(n - 1) * 3.6 : 0;
+    const acc = n ? Math.round(hunt.fixes[n - 1].acc ?? 0) : 0;
+    $('liveInfo').innerHTML = hunt.passenger
+      ? `<div class="stat"><b>${dur((now - hunt.startedAt) / 1000)}</b><span>de caçada · ${n} pontos · GPS ±${acc} m</span></div><div class="stat" style="margin-top:10px"><b style="color:${v < 8 ? 'var(--red)' : 'var(--lime)'}">${Math.round(v)} km/h</b><span>${v < 8 ? 'devagar: pode estar contando' : 'fluindo'}</span></div>`
+      : `<p style="font-size:12px">${n ? n + ' pontos de GPS' : 'esperando o GPS…'}</p>`;
+  }
+
+  $('startBtn').onclick = () => {
+    if (!store.get(SAFE, false)) { $('safety').classList.add('on'); return; }
+    startHunt();
+  };
+  $('safetyOk').onclick = () => { store.set(SAFE, true); $('safety').classList.remove('on'); startHunt(); };
+
+  function startHunt() {
+    if (!('geolocation' in navigator)) return alert('Este navegador não tem GPS.');
+    if (!window.isSecureContext) return alert('O GPS só funciona com a página em HTTPS.');
+    hunt = { id: 'gps-' + Date.now().toString(36), startedAt: Date.now(), fixes: [], passenger: false };
+    $('liveWarn').textContent = '';
+    hunt.watchId = navigator.geolocation.watchPosition(
+      (p) => {
+        const f = { t: p.timestamp || Date.now(), lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, speed: p.coords.speed };
+        const last = hunt.fixes[hunt.fixes.length - 1];
+        if (last && f.t - last.t < 2000) return; // 1 ponto a cada ~2 s basta
+        hunt.fixes.push(f);
+        if (hunt.fixes.length % 10 === 0) store.set(DRAFT, { id: hunt.id, startedAt: hunt.startedAt, fixes: hunt.fixes });
+        $('liveWarn').textContent = '';
+        updateLive();
+      },
+      (err) => {
+        $('liveWarn').textContent = err.code === 1 ? 'Permissão de localização negada. Libere nas configurações do navegador.' : 'GPS sem sinal (' + err.message + ')…';
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 },
+    );
+    keepAwake();
+    $('live').classList.add('on');
+    updateLive();
+    hunt.timer = setInterval(updateLive, 2000);
+  }
+
+  $('passBtn').onclick = () => {
+    if (confirm('Você é passageiro?\n\nSó libere a tela se NÃO estiver dirigindo.')) { hunt.passenger = true; updateLive(); }
+  };
+
+  $('endBtn').onclick = () => {
+    if (!hunt) return;
+    navigator.geolocation.clearWatch(hunt.watchId);
+    clearInterval(hunt.timer);
+    try { wakeLock && wakeLock.release(); } catch {}
+    const h = hunt;
+    hunt = null;
+    $('live').classList.remove('on');
+    finishHunt(h);
+  };
+
+  async function finishHunt(h) {
+    store.del(DRAFT);
+    if (!h.fixes || h.fixes.length < 2) { alert('Poucos pontos de GPS para avaliar.'); return show('home'); }
+    const trip = { id: h.id, source: 'gps', mode: 'driver', fixes: h.fixes, createdAt: Date.now() };
+    show('result');
+    $('result').innerHTML = '<div class="card"><h2>Caçada encerrada</h2><div class="status" id="endStatus"><span class="spinner"></span>analisando ' + h.fixes.length + ' pontos…</div></div>';
+    await processAndShow(trip, $('endStatus'));
+  }
+
+  /* ================= geral ================= */
+  $('wipeBtn').onclick = () => {
+    if (!confirm('Apagar todas as caçadas, trajetos e cache deste navegador? Não dá para desfazer.')) return;
+    for (const k of Object.keys(localStorage)) if (k.startsWith('th:')) localStorage.removeItem(k);
+    renderHome();
+  };
+
+  window.addEventListener('error', (e) => {
+    const box = document.createElement('div');
+    box.className = 'card';
+    box.innerHTML = `<div class="eyebrow" style="color:var(--red)">Erro</div><p>${esc(e.message)}</p>`;
+    document.querySelector('.wrap').prepend(box);
+  });
+
+  renderHome();
+})();
+
+</script>
+</body>
+</html>
