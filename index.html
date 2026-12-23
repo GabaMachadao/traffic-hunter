@@ -3,205 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#06080C">
+<meta name="theme-color" content="#14162b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Traffic Hunter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="">
 <style>
-#mapBox{position:relative;isolation:isolate;z-index:0;height:270px;border-radius:20px;overflow:hidden;border:1px solid var(--line);margin-bottom:12px;background:var(--card2)}
-#map{position:absolute;inset:0;background:var(--card2);font-family:var(--body)}
-#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.5)}
-#map .leaflet-control-attribution{background:rgba(6,8,12,.75);color:var(--muted);font-size:10px}
-#map .leaflet-control-attribution a{color:var(--muted)}
-#map .leaflet-bar a{background:var(--card);color:var(--text);border-color:var(--line)}
-#locBtn{position:absolute;right:10px;top:10px;z-index:1000;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:99px;padding:9px 13px;font:700 12px var(--body);cursor:pointer}
-#mapMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-.quest{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.quest:last-child{border-bottom:0}
-.quest .ic{font-size:24px;width:32px;text-align:center}
-.quest .t{flex:1}.quest b{font-size:15px;display:block}.quest span{font-size:12.5px;color:var(--muted)}
-.quest .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--dim);flex:none;display:grid;place-items:center;font-size:13px;color:#120700;font-weight:800}
-.quest.on .ck{background:var(--orange);border-color:var(--orange)}
-.quest.on b{color:var(--orange)}
-:root{--bg:#06080C;--card:#0F131A;--card2:#161B24;--line:rgba(255,255,255,.09);--text:#ECEFF3;--muted:#8A93A3;--dim:#5B6372;
---orange:#FF6A1F;--orange2:#FF9A3D;--lime:#D4FF3A;--red:#FF3B47;--cyan:#4DD8FF;--violet:#A78BFA;--sand:#FFD27A;
---disp:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif}
+:root{--ink:#10131f;--panel:rgba(18,21,36,.93);--in:#1d2136;--deep:#0b0d18;--line:rgba(255,255,255,.1);--cream:#f3f2ea;--mut:#a6abc4;--dim:#666c8c;--orange:#ff7a2f;--yellow:#ffcf3f;--green:#5fd08a;--red:#ff4d5e;--cyan:#5cc8ff;
+--tx:'Chakra Petch',system-ui,sans-serif;--px:'Press Start 2P',ui-monospace,monospace;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100%}
-body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-body:before{content:"";position:fixed;inset:0;background:radial-gradient(600px 400px at 90% -10%,rgba(255,106,31,.18),transparent 60%);pointer-events:none;z-index:-1}
-.wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
-header.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.brand{font-family:var(--disp);font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}
-.back{background:none;border:0;color:var(--muted);font-size:15px;padding:6px 0;cursor:pointer}
-.screen{display:none}.screen.on{display:block;animation:fade .25s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
-.card.glow{border-color:rgba(255,106,31,.45);background:linear-gradient(150deg,rgba(255,106,31,.16),rgba(255,106,31,.03) 60%),var(--card)}
-.eyebrow{font-size:11px;letter-spacing:.18em;font-weight:700;text-transform:uppercase;color:var(--orange)}
-.eyebrow.m{color:var(--muted)}
-h1{font-family:var(--disp);font-size:30px;letter-spacing:-.03em;line-height:1.05;margin:6px 0}
-h2{font-family:var(--disp);font-size:19px;letter-spacing:-.01em;margin:4px 0 6px}
-p,.muted{color:var(--muted);font-size:14px;line-height:1.5}
-.big{font-family:var(--disp);font-size:54px;font-weight:700;letter-spacing:-.04em;line-height:1}
-.row{display:flex;gap:10px}.row>*{flex:1}
-.stat b{display:block;font-family:var(--disp);font-size:22px;letter-spacing:-.02em}.stat span{font-size:12px;color:var(--muted)}
-.btn{display:block;width:100%;border:1px solid var(--line);background:transparent;color:var(--text);font:700 16px var(--body);padding:15px;border-radius:14px;cursor:pointer;margin-bottom:10px;text-align:center}
-.btn.primary{background:linear-gradient(90deg,var(--orange),var(--orange2));color:#120700;border-color:transparent}
-.btn.danger{color:var(--red);border-color:rgba(255,59,71,.5)}
-.btn:active{transform:scale(.99);opacity:.85}
-.btn[disabled]{opacity:.4}
-.list .item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.list .item:last-child{border-bottom:0}
-.item .t{flex:1}.item .t b{display:block;font-size:15px}.item .t span{font-size:12.5px;color:var(--muted)}
-.pts{font-family:var(--disp);font-weight:700;color:var(--orange);font-size:18px}
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin:6px 6px 0 0}
-.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;margin-top:10px}
-.seg button{flex:1;border:0;background:none;color:var(--muted);font:600 13px var(--body);padding:9px 4px;border-radius:9px;cursor:pointer}
-.seg button.on{background:var(--text);color:var(--bg)}
-.ep{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
-.ep:last-child{border-bottom:0}
-.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
-.ep b{font-size:15px}.ep .head{display:flex;justify-content:space-between;gap:8px}
-.preset{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.preset:last-child{border-bottom:0}
-.preset b{font-size:15px;display:block}.preset span{font-size:12.5px;color:var(--muted)}
-.preset .go{color:var(--orange);font-weight:800;font-size:20px}
-select,input[type=number]{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px;font:500 14px var(--body);width:100%}
-label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
-.segrow{display:grid;grid-template-columns:1.3fr .8fr .8fr auto;gap:6px;align-items:center;margin-bottom:6px}
-.x{background:none;border:0;color:var(--dim);font-size:20px;cursor:pointer;padding:0 4px}
-/* live */
-#live{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,106,31,.16),var(--bg) 62%);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
-#live.on{display:flex}
-.radar{width:230px;height:230px;position:relative}
-.radar svg{position:absolute;inset:0}
-.sweep{transform-origin:115px 115px;animation:spin 3.2s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#live h1{margin-top:26px}
-#live .bottom{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));left:24px;right:24px}
-#live .passenger{background:none;border:0;color:var(--dim);font-size:14px;padding:10px;cursor:pointer}
-.warn{color:var(--sand);font-size:13px;margin-top:10px}
-.status{font-size:13px;color:var(--muted);margin:8px 0}
-.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--orange);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
-.foot{text-align:center;font-size:11px;color:var(--dim);margin-top:24px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}
-.modal.on{display:flex}
-.modal .card{max-width:480px}
-.modal p{margin:8px 0}
+html,body{height:100%;overflow:hidden;background:#eadfc6;color:var(--cream);font:500 16px/1.4 var(--tx)}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--cyan)}
+.px{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgba(8,10,20,.35)}
+#map{position:fixed;inset:0;background:#eadfc6}
+#shield{position:fixed;inset:0;display:none}
+body.live:not(.free) #shield{display:block}
+#attr{position:fixed;left:0;right:0;bottom:0;padding:3px 6px calc(3px + var(--sb));font-size:11px;line-height:1.2;text-align:center;background:rgba(16,19,31,.78);color:var(--mut);z-index:3}
+#attr a{color:var(--mut)}
+
+#top{position:fixed;top:calc(12px + var(--st));left:12px;right:12px;max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;z-index:4}
+#top .logo{font-weight:700;font-size:18px;letter-spacing:.01em}
+#top .logo span{color:var(--orange)}
+#top .hi{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+#top .hi b{font:400 14px/1 var(--px);color:var(--yellow)}
+body.live #top,body.live #home{display:none}
+
+#home{position:fixed;left:12px;right:12px;bottom:calc(30px + var(--sb));padding:14px;z-index:4;max-width:560px;margin:0 auto}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--in);color:var(--cream);font-weight:600;font-size:15px;padding:13px 10px;cursor:pointer;text-align:center;margin-top:10px}
+.btn:active{transform:translateY(1px);opacity:.85}
+.btn.go{background:var(--orange);color:#2a0f00;font-weight:700;font-size:19px;padding:16px 10px}
+.btn.y{background:var(--yellow);color:#332500}
+.btn.bad{background:#46202e;color:#ffd0d6}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.dest{display:flex;align-items:center;gap:10px;width:100%;border-radius:12px;background:var(--deep);padding:11px 14px;text-align:left;cursor:pointer}
+.dest .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.dest small{display:block;font-size:13px;font-weight:500;color:var(--mut)}
+.x{border:0;background:none;font-weight:700;font-size:18px;color:var(--mut);padding:6px 10px;cursor:pointer}
+
+#live{display:none}
+body.live #live{display:block}
+#hud{position:fixed;top:calc(12px + var(--st));left:12px;right:12px;padding:14px 16px;z-index:4;max-width:560px;margin:0 auto;transition:background .3s,border-color .3s}
+#hud .lbl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:17px}
+#hud .lbl .r{color:var(--mut);font-size:14px;font-weight:500}
+#hud .big{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 9px}
+/* 8-bit só aqui: placar e multiplicador */
+#score{font:400 34px/1 var(--px);letter-spacing:-1px;color:var(--dim)}
+#mult{font:400 13px/1 var(--px);color:#332500;background:var(--yellow);padding:8px 7px 7px 9px;visibility:hidden}
+#hud.count #mult.on{visibility:visible}
+#hudSub{min-height:22px;color:var(--mut)}
+#sniffBar{height:5px;margin-top:9px;border-radius:3px;background:var(--in);overflow:hidden;visibility:hidden}
+#sniffBar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .4s linear}
+#hud.sniff #sniffBar{visibility:visible}
+#hud.sniff #state{color:var(--yellow)}
+#hud.flow #state{color:var(--green)}
+#hud.skip #state{color:var(--cyan)}
+#hud.count{border-color:rgba(255,122,47,.8)}
+#hud.count #state{color:var(--orange)}
+#hud.has #score{color:var(--cream)}
+#hud.count #score{color:var(--yellow)}
+#foot{position:fixed;left:12px;right:12px;bottom:calc(30px + var(--sb));padding:13px 16px;z-index:4;max-width:560px;margin:0 auto}
+#street{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#footSub{color:var(--mut);font-size:14px}
+#warn{color:var(--yellow)}
+#warn:empty,#street:empty,#footSub:empty{display:none}
+.note{position:fixed;left:12px;right:12px;top:calc(90px + var(--st));max-width:560px;margin:0 auto;padding:14px 16px;z-index:15}
+#simBar{display:none}body.sim #simBar{display:flex}
+
+#page{position:fixed;inset:0;background:var(--ink);z-index:10;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+#page.on{display:block}
+#page .in{max-width:560px;margin:0 auto;padding:calc(12px + var(--st)) 16px calc(40px + var(--sb))}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.bar button{border:0;border-radius:12px;background:var(--in);width:44px;height:44px;font-size:20px;cursor:pointer}
+.bar h1{font-size:21px;font-weight:700}
+.box{background:var(--in);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;font-weight:700;margin-bottom:8px}
+p{color:#cfd2e4;margin-bottom:8px}p:last-child{margin-bottom:0}
+.mut{color:var(--mut)}
+.pts{font:400 32px/1 var(--px);letter-spacing:-1px;color:var(--yellow)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.stats b{display:block;font-size:20px;font-weight:700}.stats span{color:var(--mut);font-size:14px}
+.it{display:flex;gap:12px;align-items:center;padding:12px 0;border:0;border-bottom:1px solid var(--line);cursor:pointer;width:100%;background:none;text-align:left}
+.it:last-child{border-bottom:0}
+.it .t{flex:1;min-width:0}.it b{font-weight:600;display:block;overflow-wrap:anywhere}.it span{color:var(--mut);font-size:14px}
+.it .p{font-weight:700;font-size:18px;color:var(--yellow)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+label{display:block;color:var(--mut);font-size:14px;margin:12px 0 5px}
+input,select{width:100%;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px}
+.seg{display:flex;gap:4px;background:var(--deep);border-radius:12px;padding:4px}.seg button{flex:1;border:0;border-radius:9px;background:none;color:var(--mut);font-size:14px;padding:10px 2px;cursor:pointer}.seg button.on{background:var(--cream);color:var(--ink);font-weight:600}
+.segrow{display:grid;grid-template-columns:1.4fr .8fr .8fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.segrow input,.segrow select{padding:9px 7px}
+.ach{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.ach:last-child{border-bottom:0;padding-bottom:0}
+.ach svg{flex:none;display:block}
+.ach b{font-size:17px;font-weight:700}
+.ach .prog{height:5px;border-radius:3px;background:var(--deep);margin-top:7px;overflow:hidden}.ach .prog i{display:block;height:100%;border-radius:3px;background:var(--orange)}
+ol{padding-left:22px}ol li{margin-bottom:10px;color:#cfd2e4}
+#modal{position:fixed;inset:0;background:rgba(8,10,20,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+#modal.on{display:flex}#modal .px{padding:20px;max-width:460px;max-height:100%;overflow:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FF6A1F" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#FF6A1F"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5" stroke="#FF6A1F" stroke-width="2"/></svg>TRAFFIC HUNTER <span class="pill" style="margin:0 0 0 6px">web · teste</span></div>
-    <button class="back" id="backBtn" style="display:none">← voltar</button>
-  </header>
+<div id="map"></div>
+<div id="shield"></div>
 
-  <!-- HOME -->
-  <section class="screen on" id="home">
-    <div class="card glow">
-      <div class="eyebrow">Pontos da semana</div>
-      <div class="big" id="weekPts">0</div>
-      <div class="row" style="margin-top:12px">
-        <div class="stat"><b id="todayPts" style="color:var(--orange)">0</b><span>hoje</span></div>
-        <div class="stat"><b id="weekMin">0 min</b><span>preso na semana</span></div>
-      </div>
-    </div>
-    <div id="draftBox"></div>
-    <div id="mapBox"><div id="map"></div><div id="mapMsg" class="muted">carregando o mapa…</div><button id="locBtn">Onde estou</button></div>
-    <div class="card">
-      <div class="eyebrow">Missões</div>
-      <p style="margin-top:4px">Escolha antes de sair. O resultado sai na chegada.</p>
-      <div id="questList" style="margin-top:4px"></div>
-      <div id="detourBox"></div>
-    </div>
-    <button class="btn primary" id="startBtn">Iniciar caçada (GPS)</button>
-    <button class="btn" id="simBtn">Simulador de cenários</button>
-    <button class="btn" id="gpxBtn">Analisar arquivo GPX</button>
-    <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,text/xml" style="display:none">
-    <div class="card">
-      <div class="eyebrow m">Caçadas</div>
-      <div class="list" id="tripList"><p style="margin-top:8px">Nenhuma ainda.</p></div>
-    </div>
-    <button class="btn danger" id="wipeBtn">Apagar todos os dados</button>
-    <p class="foot">Versão web de teste · os dados ficam só neste navegador · o trajeto bruto é apagado em 30 dias</p>
-  </section>
-
-  <!-- RESULTADO -->
-  <section class="screen" id="result"></section>
-
-  <!-- SIMULADOR -->
-  <section class="screen" id="sim">
-    <div class="card">
-      <div class="eyebrow">Simulador</div>
-      <h2>Cenários prontos</h2>
-      <p>Viagens sintéticas com mapa simulado. Servem pra ver como o motor decide cada caso.</p>
-      <div id="presetList" style="margin-top:6px"></div>
-    </div>
-    <div class="card">
-      <div class="eyebrow">Monte o seu</div>
-      <div id="segRows" style="margin-top:10px"></div>
-      <button class="btn" id="addSeg" style="padding:10px;font-size:14px">+ trecho</button>
-      <label class="f">O que o mapa mostra no ponto da lentidão</label>
-      <select id="ctxSel">
-        <option value="avenida">Avenida (via pública)</option>
-        <option value="residencial">Rua residencial</option>
-        <option value="semaforo">Avenida com semáforo a 20 m</option>
-        <option value="pedagio">Rodovia com pedágio a 30 m</option>
-        <option value="portaria">Rua com portão/cancela a 8 m</option>
-        <option value="estacionamento">Dentro de estacionamento</option>
-        <option value="drive">Drive-thru</option>
-        <option value="trem">Trilho de trem (passageiro de trem)</option>
-      </select>
-      <div class="row">
-        <div><label class="f">Horário</label><select id="hourSel"><option value="08:00">08:00 (pico)</option><option value="14:00" selected>14:00 (fora do pico)</option><option value="18:00">18:00 (pico)</option></select></div>
-        <div><label class="f">Chuva</label><select id="rainSel"><option value="0">Não</option><option value="1">Sim</option></select></div>
-      </div>
-      <label class="f">Como estava</label>
-      <select id="modeSel"><option value="driver">Dirigindo</option><option value="passenger">Carona</option><option value="bus">Ônibus</option><option value="moto">Moto</option></select>
-      <div style="height:12px"></div>
-      <button class="btn primary" id="runCustom">Rodar cenário</button>
-    </div>
-  </section>
+<div id="top" class="px">
+  <div class="logo">Traffic <span>Hunter</span></div>
+  <div class="hi">semana<b id="weekPts">0</b></div>
 </div>
 
-<!-- MODO DIREÇÃO -->
+<div id="home" class="px">
+  <div id="draftBox"></div>
+  <div id="destBox"></div>
+  <div class="seg" id="who" style="margin-top:10px"></div>
+  <button class="btn go" id="startBtn">Iniciar viagem</button>
+  <div class="row">
+    <button class="btn" id="simBtn">Simular</button>
+    <button class="btn" id="achBtn">Medalhas</button>
+  </div>
+  <div class="row">
+    <button class="btn" id="histBtn">Viagens</button>
+    <button class="btn" id="moreBtn">Mais</button>
+  </div>
+</div>
+
 <div id="live">
-  <div class="eyebrow" style="letter-spacing:.3em;margin-bottom:26px">MODO DIREÇÃO</div>
-  <div class="radar">
-    <svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="111" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/><circle cx="115" cy="115" r="74" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/><circle cx="115" cy="115" r="37" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/><circle cx="115" cy="115" r="6" fill="#FF6A1F"/></svg>
-    <svg viewBox="0 0 230 230"><defs><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF6A1F" stop-opacity="0"/><stop offset="1" stop-color="#FF6A1F" stop-opacity=".55"/></linearGradient></defs><path class="sweep" d="M115 115 L115 4 A111 111 0 0 1 193.5 36.5 Z" fill="url(#sw)"/></svg>
+  <div id="hud" class="px flow">
+    <div class="lbl"><span id="state"></span><span class="r" id="clock"></span></div>
+    <div class="big"><div id="score">00000</div><div id="mult"></div></div>
+    <div id="hudSub"></div>
+    <div id="sniffBar"></div>
   </div>
-  <h1 id="liveTitle"></h1>
-  <p id="liveText"></p>
-  <p style="font-size:12px;margin-top:10px">Olho na pista. Tela ligada, celular no suporte.</p>
-  <div id="liveInfo" style="margin-top:18px"></div>
-  <div class="warn" id="liveWarn"></div>
-  <div class="bottom">
-    <button class="btn primary" id="endBtn" style="display:none">Encerrar caçada</button>
-    <button class="passenger" id="passBtn">Sou passageiro</button>
-  </div>
-</div>
-
-<!-- AVISO DE SEGURANÇA (S-04) -->
-<div class="modal" id="safety">
-  <div class="card">
-    <div class="eyebrow">Antes de começar</div>
-    <h2>Segurança em primeiro lugar</h2>
-    <p>• Nunca mexa no celular dirigindo. Durante a caçada, a tela fica travada no "Modo direção".</p>
-    <p>• Esta versão web precisa da <b>tela ligada</b> o tempo todo (celular no suporte). O app Android vai funcionar com a tela apagada.</p>
-    <p>• Os pontos vêm do tempo preso no trânsito, nunca de velocidade.</p>
-    <p>• Seu trajeto fica só neste navegador. O mapa é consultado no OpenStreetMap só no ponto de cada lentidão.</p>
-    <div style="height:8px"></div>
-    <button class="btn primary" id="safetyOk">Entendi e concordo</button>
+  <div id="foot" class="px">
+    <div id="street"></div>
+    <div id="footSub"></div>
+    <div id="warn"></div>
+    <div class="row" id="simBar"><button class="btn y" id="jamBtn">Soltar trânsito</button><button class="btn" id="rainBtn">Chuva: não</button></div>
+    <button class="btn go" id="endBtn" style="display:none"></button>
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<div id="page"><div class="in"><div class="bar"><button id="backBtn" aria-label="Voltar">‹</button><h1 id="pageTitle"></h1></div><div id="pageBody"></div></div></div>
+
+<div id="modal"><div class="px">
+  <h2>Antes de sair</h2>
+  <p><b>Dirigindo, não toque no celular.</b> Nem parado no sinal ou no engarrafamento: dá multa. Toque só com o carro estacionado.</p>
+  <p>Celular no suporte e tela ligada. Ao estacionar, a viagem fecha sozinha ou o botão aparece.</p>
+  <h2 style="margin-top:16px">Seus dados</h2>
+  <p>As viagens ficam neste navegador. Mapa e clima vêm de serviços de fora, que recebem seu IP e a região. Se você escolher um destino, o serviço de rotas recebe seu ponto de partida exato e o destino.</p>
+  <p class="mut">Detalhes em Mais, Seus dados. Teste para maiores de 18 anos.</p>
+  <button class="btn go" id="safetyOk">Entendi</button>
+</div></div>
+
+<div id="attr"><a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> Dados: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></div>
+<input type="file" id="gpxFile" accept=".gpx,application/gpx+xml,text/xml" style="display:none">
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin=""></script>
 <script>
 
 const __defs = {}, __cache = {};
@@ -374,7 +335,7 @@ const DEFAULT_CONFIG         = {
     onRoadToleranceM: 8,
     signalRadiusM: 50,
     signalMaxS: 90,
-    maxLookupsPerTrip: 20,
+    maxLookupsPerTrip: 200,
     tollRadiusM: 60,
     gateRadiusM: 30,
     barrierMaxS: 180,
@@ -1052,7 +1013,7 @@ function buildOverpassQuery(lat        , lon        , cfg         = DEFAULT_CONF
   const R = cfg.context.queryRadiusM;
   const S = cfg.context.signalRadiusM;
   const T = Math.max(cfg.context.tollRadiusM, R);
-  const p = `${lat.toFixed(6)},${lon.toFixed(6)}`;
+  const p = `${lat.toFixed(5)},${lon.toFixed(5)}`;
   return [
     '[out:json][timeout:12];',
     `is_in(${p})->.inside;`,
@@ -1383,7 +1344,7 @@ function classifyEpisode(ep         , ctx                    , opts             
 
   // 4) semáforo: perto de um, e a parada coube num ciclo (P-02)
   if (ctx.nearTrafficSignal && ep.durationS < cfg.context.signalMaxS) {
-    return { kind: 'SEMAFORO', criterion: 'P-02', reason: `semáforo a ${Math.round(ctx.trafficSignalM ?? 0)} m, parada de ${Math.round(ep.durationS)} s` };
+    return { kind: 'SEMAFORO', criterion: 'P-02', reason: `${ctx.source === 'tiles' ? 'cruzamento' : 'semáforo'} a ${Math.round(ctx.trafficSignalM ?? 0)} m, parada de ${Math.round(ep.durationS)} s` };
   }
 
   // 5) fila curta de pedágio ou portaria/cancela (P-09) — fila longa de pedágio é trânsito
@@ -1688,114 +1649,233 @@ const round2 = (x        ) => Math.round(x * 100) / 100;
 return { ENGINE_VERSION, processTrip };
 });
 
-__def('quests', function () {
+__def('live', function () {
+const { classifyEpisode } = __req('classifier');
+const { DEFAULT_CONFIG } = __req('config');
+const { findSlowEpisodes } = __req('episodes');
 const { haversineM } = __req('geo');
+const { computeMultipliers, scoreEpisode } = __req('scoring');
+const { cleanSignal } = __req('signal');
+                                                                                     
+
+/**
+ * Contador ao vivo. Usa as MESMAS regras do fechamento da viagem, com o que já dá para saber:
+ *  flow  = fluindo, contador parado
+ *  sniff = ficou lento, mas ainda pode ser semáforo ou pedágio (não conta)
+ *  count = trânsito: contando, desde o começo da lentidão
+ *  skip  = lento, mas o mapa diz que não é trânsito (estacionamento, posto, manobra…)
+ *
+ * É uma prévia. "Parada única" (P-07) só dá para afirmar depois que acaba, então ao vivo ela
+ * conta e o fechamento corrige.
+ */
+                                                            
+
+                                                                                                           
+
+                         
+                   
+                 
+                   
+                                                       
+                
+                 
+                              
+                          
+  
+
+                        
+                                                                                  
+                                              
+                       
+                   
+                           
+                         
+  
+
+const COUNTS = new Set             (['TRANSITO', 'PARADA', 'PENDENTE']);
+const WAIT = new Set             (['CURTO', 'SEMAFORO', 'BARREIRA']);
+
+function liveTally(raw       , o          , cfg         = DEFAULT_CONFIG)            {
+  const { fixes } = cleanSignal(raw, cfg);
+  const episodes                = findSlowEpisodes(fixes, cfg).map((ep) => {
+    const c = classifyEpisode(ep, o.ctxFor(ep), { utcOffsetMin: o.utcOffsetMin, tripStartT: fixes[0].t }, cfg);
+    const counts = COUNTS.has(c.kind);
+    const mult = computeMultipliers(
+      { t: ep.startT, utcOffsetMin: o.utcOffsetMin, raining: o.raining ?? null, holidayEves: o.holidayEves ?? [], mode: o.mode },
+      cfg,
+    );
+    const points = scoreEpisode(ep, counts ? 'TRANSITO' : c.kind, mult, o.mode, cfg).points;
+    return { ...ep, counts, kind: c.kind, reason: c.reason, points };
+  });
+
+  const last = fixes[fixes.length - 1];
+  const tail = episodes[episodes.length - 1];
+  const slowNow = !!last && !!tail && tail.endIdx === fixes.length - 1 && last.v < cfg.episode.slowKmh / 3.6;
+  // arrancadinha do anda e para: o trânsito não acabou (mesma tolerância que une o episódio)
+  const burst =
+    !!last && !!tail && tail.counts && last.t - tail.endT <= cfg.episode.mergeGapS * 1000 && haversineM(fixes[tail.endIdx], last) <= cfg.episode.mergeGapM;
+  const current = slowNow || burst ? tail : null;
+  const counted = episodes.filter((e) => e.counts);
+
+  return {
+    state: !current ? 'flow' : current.counts ? 'count' : WAIT.has(current.kind) ? 'sniff' : 'skip',
+    points: counted.reduce((s, e) => s + e.points, 0),
+    countedS: counted.reduce((s, e) => s + e.durationS, 0),
+    slowS: current?.durationS ?? 0,
+    reason: current?.reason ?? '',
+    current,
+    episodes,
+  };
+}
+
+return { liveTally };
+});
+
+__def('detour', function () {
+const { haversineM, pointToPolylineM } = __req('geo');
+                                                             
+
+/**
+ * Desvio de propósito (M-05). Só existe com ROTA ATIVA: sem destino escolhido, nunca se aplica.
+ * Para valer ×0,5 precisa de TUDO isto junto:
+ *  1. chegou ao destino da rota (mudou de destino no caminho = não é burla);
+ *  2. andou pelo menos 1 km fora da rota;
+ *  3. o caminho ficou 30% e 1 km mais longo que o da rota;
+ *  4. pegou pelo menos 5 min de trânsito fora da rota;
+ *  5. não saiu da rota fugindo de um trânsito que estava nela.
+ */
+const DETOUR_RULES = {
+  mult: 0.5,
+  corridorM: 150,
+  minOffM: 1000,
+  longerRatio: 1.3,
+  longerM: 1000,
+  offJamS: 300,
+  arriveM: 500,
+  /** trânsito na rota até esse tempo antes de sair dela = estava fugindo (s) */
+  fledS: 180,
+};
+
+                                                                                                              
+
+                                                                                              
+
+function checkDetour(route              , fixes       , episodes                 , distanceM        )              {
+  if (!route || route.line.length < 2 || fixes.length < 2) return { arrived: false, detour: false, offM: 0, reason: 'sem rota ativa' };
+  const R = DETOUR_RULES;
+  // Rota longa × viagem longa trava a tela: só mede os segmentos cuja caixa passa perto do ponto.
+  const segs = route.line.slice(1).map((b, i) => {
+    const a = route.line[i];
+    return { l: [a, b], x0: Math.min(a.lon, b.lon), x1: Math.max(a.lon, b.lon), y0: Math.min(a.lat, b.lat), y1: Math.max(a.lat, b.lat) };
+  });
+  const dy = R.corridorM / 110_000;
+  const dx = dy / Math.cos((route.dest.lat * Math.PI) / 180) + 1e-5;
+  const isOff = (p        ) =>
+    !segs.some((s) => p.lon >= s.x0 - dx && p.lon <= s.x1 + dx && p.lat >= s.y0 - dy && p.lat <= s.y1 + dy && pointToPolylineM(p, s.l) <= R.corridorM);
+  const arrived = haversineM(fixes[fixes.length - 1], route.dest) <= R.arriveM;
+
+  let offM = 0;
+  let exitT                = null; // última saída da rota que virou desvio de verdade
+  let run = 0;
+  let runStart = 0;
+  for (let i = 1; i < fixes.length; i++) {
+    if (isOff(fixes[i])) {
+      if (run === 0) runStart = fixes[i].t;
+      const d = haversineM(fixes[i - 1], fixes[i]);
+      run += d;
+      offM += d;
+      if (exitT === null && run >= R.minOffM) exitT = runStart;
+    } else run = 0;
+  }
+  const out = (detour         , reason        )              => ({ arrived, detour, offM: Math.round(offM), reason });
+
+  if (!arrived) return out(false, 'não terminou no destino da rota');
+  if (exitT === null) return out(false, 'seguiu a rota');
+  if (distanceM <= route.distanceM * R.longerRatio || distanceM - route.distanceM < R.longerM) return out(false, 'caminho alternativo de tamanho parecido');
+
+  const jams = episodes.filter((e) => e.classification.kind === 'TRANSITO');
+  const offJam = jams.filter((e) => isOff(e.center)).reduce((s, e) => s + e.durationS, 0);
+  if (offJam < R.offJamS) return out(false, 'saiu da rota, mas não para pegar trânsito');
+  const exit = exitT;
+  if (jams.some((e) => !isOff(e.center) && e.startT <= exit && exit - e.endT <= R.fledS * 1000)) return out(false, 'saiu da rota fugindo do trânsito');
+  return out(true, `saiu da rota, andou ${((distanceM - route.distanceM) / 1000).toFixed(1).replace('.', ',')} km a mais e pegou ${Math.round(offJam / 60)} min de trânsito fora dela`);
+}
+
+return { DETOUR_RULES, checkDetour };
+});
+
+__def('achievements', function () {
+const { haversineM } = __req('geo');
+const { isPeak } = __req('scoring');
                                                      
 
 /**
- * Missões (side quests) e desvio. M-01 a M-05 no documento de critérios.
- * A missão é aceita ANTES de sair e só é avaliada depois da chegada.
- * Valores iniciais, a calibrar no uso real.
+ * Conquistas: medalhas que saem sozinhas quando a situação acontece. NÃO dão pontos
+ * (ponto = tempo preso). Três níveis: bronze, prata e ouro. C-01 a C-06 nos critérios.
  */
-const QUEST_RULES = {
-  /** pontos extras por missão cumprida */
-  bonus: 50,
-  /** M-05: desviou o caminho para pegar trânsito → a viagem inteira vale menos */
-  detourMult: 0.5,
-  /** viagens anteriores no mesmo trajeto para ter "o seu normal" (igual ao R-02) */
-  minHistory: 5,
-  /** mesmo trajeto = saída e chegada a até isso das anteriores (m) */
-  sameEndM: 400,
-  /** desvio automático: andou isso a mais que o seu normal… */
-  detourRatio: 1.3,
-  /** …e pelo menos esses metros a mais… (e ficou MAIS tempo preso, ver settleTrip) */
-  detourExtraM: 1000,
-  /** Fuga: tempo preso até isso da sua média */
-  escapeRatio: 0.8,
-  patienceS: 600,
-  patienceStopGo: 3,
-  /** Ponto quente: o trecho lento passou a até isso do ponto escolhido (m) */
-  hotspotM: 300,
-};
+                                                                                     
 
-                                                                 
+const ACHIEVEMENTS                                                                                             = [
+  { id: 'patience', name: 'Paciência', unit: 'min', steps: [10, 20, 40], desc: 'anda e para sem parar' },
+  { id: 'statue', name: 'Estátua', unit: 'min', steps: [5, 10, 20], desc: 'no trânsito sem sair do lugar' },
+  { id: 'rain', name: 'Dilúvio', unit: 'x', steps: [1, 5, 15], desc: 'trânsito debaixo de chuva' },
+  { id: 'dejavu', name: 'Déjà vu', unit: 'x', steps: [3, 10, 30], desc: 'preso no mesmo ponto' },
+  { id: 'escape', name: 'Fuga', unit: 'x', steps: [1, 5, 15], desc: '20% menos preso que a sua média' },
+  { id: 'miracle', name: 'Milagre', unit: 'x', steps: [1, 5, 15], desc: '30 min no pico sem trânsito' },
+];
 
-                     
-              
-                                                              
-                   
-                                   
-  
+/** detour: viagem com desvio de propósito não gera medalha */
+                                                                                  
+                                             
 
-/** Resumo de uma viagem anterior, para saber o que é "normal" naquele trajeto. */
-                                                                                                        
+const SAME_SPOT_M = 300;
 
-                          
-                                                               
-                
-                                           
-               
-                 
-  
-
-const median = (l          ) => {
-  const s = [...l].sort((x, y) => x - y);
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
-
-/** Fecha a conta da viagem: pontos do motor + bônus da missão, × multiplicador de desvio. */
-function settleTrip(r            , quest              , ends                          , history              )             {
-  const R = QUEST_RULES;
-  const same = history.filter((h) => !h.detour && haversineM(h.a, ends.a) <= R.sameEndM && haversineM(h.b, ends.b) <= R.sameEndM);
-  const usual =
-    same.length >= R.minHistory
-      ? { distanceM: median(same.map((h) => h.distanceM)), stuckMin: same.reduce((s, h) => s + h.stuckMin, 0) / same.length }
-      : null;
-
-  // Caminho mais longo para FUGIR do trânsito não é desvio: só conta se também ficou mais tempo preso.
-  const stuck = r.totals.countedMin;
-  const detected =
-    !!usual && r.distanceM > usual.distanceM * R.detourRatio && r.distanceM - usual.distanceM >= R.detourExtraM && stuck > usual.stuckMin;
-  const detour = quest?.detour ? 'declarado' : detected ? 'detectado' : null;
-  const mult = detour ? R.detourMult : 1;
-
-  let outcome                      = null;
-  if (quest) {
-    const [done, reason] = evaluate(r, quest, usual, same.length);
-    outcome = { id: quest.id, done, reason };
+function achievementStats(trips           , utcOffsetMin        )           {
+  const s           = { patience: 0, statue: 0, rain: 0, dejavu: 0, escape: 0, miracle: 0 };
+  const spots                             = [];
+  for (const { result: r, escaped, detour } of trips) {
+    if (r.status === 'held' || detour) continue;
+    const jams = r.episodes.filter((e) => e.classification.kind === 'TRANSITO');
+    for (const e of jams) {
+      if (e.stopGoCount >= 3) s.patience = Math.max(s.patience, Math.floor(e.durationS / 60));
+      s.statue = Math.max(s.statue, Math.floor(e.maxStillS / 60));
+    }
+    if (jams.some((e) => e.raining === true)) s.rain++;
+    // cada viagem conta no máximo uma vez por ponto
+    const hit = new Set        ();
+    for (const e of jams) {
+      if (!e.center) continue; // local já apagado (30 dias)
+      let spot = spots.find((p) => haversineM(p, e.center) <= SAME_SPOT_M);
+      if (!spot) spots.push((spot = { ...e.center, n: 0 }));
+      if (!hit.has(spot)) {
+        hit.add(spot);
+        spot.n++;
+      }
+    }
+    if (escaped) s.escape++;
+    if (r.status === 'ok' && jams.length === 0 && r.durationS >= 1800 && r.distanceM >= 5000 && isPeak(r.startT, utcOffsetMin)) s.miracle++;
   }
-  const bonus = outcome?.done && r.mode !== 'moto' ? R.bonus : 0;
-  return { quest: outcome, bonus, detour, mult, points: Math.round((r.totals.points + bonus) * mult) };
+  s.dejavu = spots.reduce((m, p) => Math.max(m, p.n), 0);
+  return s;
 }
 
-function evaluate(r            , q       , usual                             , trips        )                    {
-  const R = QUEST_RULES;
-  if (r.status === 'pending') return [false, 'aguardando o mapa para conferir'];
-  const jams = r.episodes.filter((e) => e.classification.kind === 'TRANSITO');
-  switch (q.id) {
-    case 'patience': {
-      const ok = jams.some((e) => e.durationS >= R.patienceS && e.stopGoCount >= R.patienceStopGo);
-      return ok ? [true, 'aguentou 10 min de anda e para'] : [false, 'não teve 10 min seguidos de anda e para'];
-    }
-    case 'rain':
-      return jams.some((e) => e.raining === true) ? [true, 'pegou trânsito na chuva'] : [false, 'nenhum trecho de trânsito com chuva'];
-    case 'escape': {
-      if (!usual) return [false, `faltam ${R.minHistory - trips} viagem(ns) nesse trajeto para saber a sua média`];
-      if (usual.stuckMin < 1) return [false, 'esse trajeto normalmente não tem trânsito'];
-      const pct = Math.round((1 - r.totals.countedMin / usual.stuckMin) * 100);
-      return r.totals.countedMin <= usual.stuckMin * R.escapeRatio
-        ? [true, `${pct}% menos tempo preso que a sua média`]
-        : [false, pct > 0 ? `só ${pct}% menos que a sua média (precisa de 20%)` : 'ficou preso tanto quanto a sua média, ou mais'];
-    }
-    case 'hotspot': {
-      const ok = !!q.spot && jams.some((e) => haversineM(e.center, q.spot ) <= R.hotspotM + e.distanceM / 2);
-      return ok ? [true, 'caçou no ponto quente'] : [false, 'não pegou trânsito no ponto escolhido'];
-    }
-  }
+/** 0 = nada, 1 = bronze, 2 = prata, 3 = ouro */
+function achievementLevels(stats          )                        {
+  return Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, a.steps.filter((x) => stats[a.id] >= x).length]))                         ;
 }
 
-return { QUEST_RULES, settleTrip };
+                                                                  
+
+/** Fuga: 20% menos tempo preso que a média de 5+ viagens no mesmo trajeto (saída e chegada a até 400 m). */
+function isEscape(r            , ends                          , past            )          {
+  if (r.status !== 'ok') return false;
+  const same = past.filter((p) => haversineM(p.a, ends.a) <= 400 && haversineM(p.b, ends.b) <= 400);
+  if (same.length < 5) return false;
+  const avg = same.reduce((x, p) => x + p.stuckMin, 0) / same.length;
+  return avg >= 1 && r.totals.countedMin <= avg * 0.8;
+}
+
+return { ACHIEVEMENTS, achievementStats, achievementLevels, isEscape };
 });
 
 __def('synth', function () {
@@ -1939,28 +2019,48 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
 
   const { processTrip } = __req('pipeline');
   const { DEFAULT_CONFIG } = __req('config');
-  const { haversineM, geohash } = __req('geo');
-  const { buildOverpassQuery, overpassProblem, parseOverpass } = __req('roadContext');
-  const { applyDailyCap, localParts } = __req('scoring');
-  const { settleTrip, QUEST_RULES } = __req('quests');
+  const { haversineM, offsetM, pointInPolygon, pointToPolylineM } = __req('geo');
+  const { parseOverpass } = __req('roadContext');
+  const { applyDailyCap, computeMultipliers, localParts } = __req('scoring');
+  const { liveTally } = __req('live');
+  const { checkDetour, DETOUR_RULES } = __req('detour');
+  const { ACHIEVEMENTS, achievementStats, achievementLevels, isEscape } = __req('achievements');
   const S = __req('synth');
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const pad = (n) => String(n).padStart(2, '0');
+  const pad = (n, l = 2) => String(n).padStart(l, '0');
   const hhmm = (t) => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const ddmm = (t) => { const d = new Date(t); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`; };
   const dur = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${pad(m % 60)}`; };
+  const mmss = (s) => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
   const km = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
   const num = (n) => Math.round(n).toLocaleString('pt-BR');
-  const OFFSET = -new Date().getTimezoneOffset(); // fuso do aparelho, em minutos
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const qty = (n, unit) => (unit === 'min' ? n + ' min' : n === 1 ? '1 vez' : n + ' vezes');
+  const OFFSET = -new Date().getTimezoneOffset();
 
   const KIND = {
-    TRANSITO: ['Trânsito', 'var(--red)'], SEMAFORO: ['Semáforo', 'var(--sand)'], CURTO: ['Parada curta', 'var(--dim)'],
-    DESCARTADO: ['Descartado', 'var(--muted)'], PAUSA: ['Pausa', 'var(--cyan)'], PENDENTE: ['Pendente', 'var(--violet)'],
-    PARADA: ['Parada única', 'var(--cyan)'], MANOBRA: ['Manobra', 'var(--muted)'], BARREIRA: ['Pedágio / portaria', 'var(--sand)'],
+    TRANSITO: ['Trânsito', 'var(--red)'], SEMAFORO: ['Semáforo', 'var(--yellow)'], CURTO: ['Parada curta', 'var(--dim)'],
+    DESCARTADO: ['Não era trânsito', 'var(--dim)'], PAUSA: ['Pausa', 'var(--cyan)'], PENDENTE: ['Pendente', 'var(--cyan)'],
+    PARADA: ['Parada única', 'var(--cyan)'], MANOBRA: ['Manobra', 'var(--dim)'], BARREIRA: ['Pedágio / portaria', 'var(--yellow)'],
   };
   const MODES = [['driver', 'Dirigindo'], ['passenger', 'Carona'], ['bus', 'Ônibus'], ['moto', 'Moto']];
+
+  /* ================= medalhas ================= */
+  const ICON = {
+    patience: 'M7 3h10M7 21h10M8 3v4l4 5 4-5V3M8 21v-4l4-5 4 5v4', // ampulheta
+    statue: 'M9 4v16M15 4v16', // pausa
+    rain: 'M7 14a4 4 0 0 1 .5-8 5 5 0 0 1 9.4 1.5A3.3 3.3 0 0 1 17 14zM8.5 17l-1 3M12.5 17l-1 3M16.5 17l-1 3',
+    dejavu: 'M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5',
+    escape: 'M13 3L5 14h6l-1 7 8-11h-6z', // raio
+    miracle: 'M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.3 9.3l6.1-.7z',
+  };
+  const MEDAL = [['', '#3a4060', '#2a2f4a', '#7a80a0'], ['bronze', '#f0ab72', '#a85f2c', '#4a2508'], ['prata', '#f4f7fb', '#9aa6ba', '#333d50'], ['ouro', '#ffe58a', '#e09a12', '#5a3900']];
+  function achIcon(id, lv) {
+    const [, hi, lo, ink] = MEDAL[lv], g = 'm' + id + lv;
+    return `<svg width="58" height="66" viewBox="0 0 58 66" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient></defs>${lv ? '<path d="M17 40l-6 24 9-4 6 6 4-22zM41 40l6 24-9-4-6 6-4-22z" fill="#ff7a2f"/><path d="M17 40l-6 24 9-4 3-18z" fill="#d9581a"/>' : ''}<circle cx="29" cy="28" r="26" fill="url(#${g})"/><circle cx="29" cy="28" r="20.5" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width="1.5"/><g transform="translate(15.8 14.8) scale(1.1)" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[id]}"/></g></svg>`;
+  }
 
   /* ================= armazenamento local ================= */
   const store = {
@@ -1968,598 +2068,1032 @@ return { SP, synthTrip, publicRoad, parking, driveThru, fixedRoad, seqRoad, offl
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
     del(k) { localStorage.removeItem(k); },
   };
-  const TRIPS = 'th:trips', DRAFT = 'th:draft', SAFE = 'th:safety', QUEST = 'th:quest';
+  const TRIPS = 'th:trips', DRAFT = 'th:draft', SAFE = 'th:aviso3', ACH = 'th:ach', TT = 'th:tomtom', LOOK = 'th:mapa', WHO = 'th:quem';
+  // TomTom desligada até os termos de uso serem esclarecidos (ver pareceres/). O código fica pronto.
+  const TOMTOM = false;
+  const ttKey = () => (TOMTOM ? store.get(TT, null) : null);
+
+  /** Depois de 30 dias ficam só data, duração e pontos: nada de lugar, rua ou horário. */
+  function forget(t) {
+    delete t.fixes; delete t.ends; delete t.route; delete t.checks;
+    t.title = undefined;
+    t.old = true;
+    if (!t.result) return;
+    const day = new Date(t.result.startT).setHours(12, 0, 0, 0);
+    t.result.startT = day; t.result.endT = day;
+    t.result.episodes = t.result.episodes.map((e) => ({ durationS: e.durationS, stopGoCount: e.stopGoCount, maxStillS: e.maxStillS, raining: e.raining, points: e.points, bonus: e.bonus, multipliers: e.multipliers, center: null, startT: day, endT: day, classification: { kind: e.classification.kind, criterion: e.classification.criterion, reason: '' } }));
+  }
+  /** Roda ao abrir: rascunho vence em 48 h; clima guardado e o cache antigo do mapa saem. */
+  function cleanup() {
+    const d = store.get(DRAFT, null);
+    if (d && Date.now() - (d.startedAt ?? 0) > 48 * 36e5) store.del(DRAFT);
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith('th:osm:')) localStorage.removeItem(k);
+      if (k.startsWith('th:wx:') && Date.now() / 1000 - Number(k.split(':').pop()) > 3 * 86400) localStorage.removeItem(k);
+    }
+    if (!TOMTOM) store.del(TT);
+  }
+
+  /** [{t,lat,lon,acc,speed}] → texto de diferenças: uma hora de viagem cai de ~160 mil para ~30 mil letras */
+  function pack(fx) {
+    if (!Array.isArray(fx)) return fx;
+    let t = 0, a = 0, o = 0;
+    return { v: 1, s: fx.map((f) => { const T1 = Math.round(f.t / 100), A = Math.round(f.lat * 1e5), O = Math.round(f.lon * 1e5); const r = [T1 - t, A - a, O - o, Math.round(f.acc ?? 0), f.speed == null ? '' : Math.round(f.speed * 10)].join(); t = T1; a = A; o = O; return r; }).join(';') };
+  }
+  function unpack(p) {
+    if (!p?.s) return p;
+    let t = 0, a = 0, o = 0;
+    return p.s.split(';').map((r) => { const [dt, da, dn, acc, v] = r.split(','); t += +dt; a += +da; o += +dn; return { t: t * 100, lat: a / 1e5, lon: o / 1e5, acc: +acc, speed: v === '' ? null : v / 10 }; });
+  }
+  const opened = (t) => t && { ...t, fixes: unpack(t.fixes) };
 
   function loadTrips() {
     const trips = store.get(TRIPS, []);
-    // D-01: trajeto bruto some depois de 30 dias (o resultado fica)
     const limit = Date.now() - 30 * 864e5;
     let changed = false;
-    for (const t of trips) if (t.fixes && t.createdAt < limit) { delete t.fixes; delete t.ends; changed = true; }
+    for (const t of trips) if (!t.old && Math.min(t.createdAt, t.result?.startT ?? Infinity) < limit) { forget(t); changed = true; }
     if (changed) store.set(TRIPS, trips);
     return trips;
   }
   function saveTrips(trips) {
-    // se o navegador ficar sem espaço, remove o trajeto das caçadas mais antigas
-    while (!store.set(TRIPS, trips)) {
+    trips = trips.map((t) => (Array.isArray(t.fixes) ? { ...t, fixes: pack(t.fixes) } : t));
+    while (!store.set(TRIPS, trips)) { // sem espaço: remove o trajeto das mais antigas
       const old = trips.slice().reverse().find((t) => t.fixes);
       if (!old) break;
-      delete old.fixes;
+      delete old.fixes; delete old.route;
     }
   }
+  const real = (trips) => trips.filter((t) => t.source !== 'sim' && t.result);
+  const achOf = (t) => ({ result: t.result, escaped: t.escaped, detour: !!t.settle?.detour });
+  const ptsOf = (t) => t.settle?.points ?? t.result.totals.points;
+  function awardedMap(trips) {
+    return applyDailyCap(real(trips).filter((t) => t.result.status === 'ok').map((t) => ({ id: t.id, dayKey: t.result.dayKey, startT: t.result.startT, points: ptsOf(t) })), DEFAULT_CONFIG.scoring.dailyCap);
+  }
 
-  /* ================= mapa (OpenStreetMap) e clima ================= */
-  const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-  const BUSY = new Set([429, 502, 503, 504]);
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  let onLookup = null; // callback de progresso
-
+  /* ================= serviços ================= */
+  let onLookup = null;
+  const seen = []; // contextos já lidos nesta sessão (só em memória)
+  /**
+   * Contexto da rua lido do PRÓPRIO mapa já baixado: nada sai do celular para conferir uma lentidão.
+   * Monta os mesmos elementos que o motor já entende. Os blocos do mapa não trazem semáforo, então
+   * cruzamento conta como possível semáforo (paradas de até 90 s não pontuam).
+   */
+  /** O bloco do mapa (zoom 14) onde o ponto está já chegou? areTilesLoaded() mente logo depois de mover o mapa. */
+  function tileReady(p) {
+    const n = 2 ** 14, r = (p.lat * Math.PI) / 180;
+    const x = Math.floor(((p.lon + 180) / 360) * n), y = Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n);
+    return Object.values(map.style?.sourceCaches?.ofm?._tiles ?? {}).some((t) => { const c = t.tileID.canonical; return c.z === 14 && c.x === x && c.y === y && t.hasData(); });
+  }
+  function readTiles(p) {
+    const near = (pts, m) => pts.length > 1 && pointToPolylineM(p, pts) <= m;
+    const lines = (g) => (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : []).map((l) => l.map(([lon, lat]) => ({ lat, lon })));
+    const q = (l) => map.querySourceFeatures('ofm', { sourceLayer: l });
+    const els = [], roads = [];
+    for (const f of q('transportation')) {
+      const c = f.properties.class, sub = f.properties.subclass, tunnel = f.properties.brunnel === 'tunnel';
+      for (const g of lines(f.geometry)) {
+        if (!near(g, 50)) continue;
+        if (c === 'ferry') els.push({ type: 'way', id: 1, tags: { route: 'ferry' }, geometry: g });
+        else if (c === 'rail' || c === 'transit') { if (!tunnel && sub !== 'tram') els.push({ type: 'way', id: 1, tags: { railway: 'rail' }, geometry: g }); }
+        else if (['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'].includes(c)) roads.push({ tunnel, el: { type: 'way', id: 1, geometry: g, tags: { highway: c === 'minor' ? 'residential' : c, service: f.properties.service, access: f.properties.access === 'no' ? 'private' : undefined } } });
+      }
+    }
+    // túnel conta como via (a decisão não muda); só não serve para achar cruzamento
+    const use = roads.map((r) => r.el), surface = roads.filter((r) => !r.tunnel).map((r) => r.el);
+    // sem rua por perto só é conclusão se o mapa DAQUI estiver todo carregado; senão, ainda não sei
+    if (!tileReady(p)) return null;
+    els.push(...use);
+    for (const f of q('poi')) {
+      if (f.geometry.type !== 'Point') continue;
+      const [lon, lat] = f.geometry.coordinates, k = f.properties.class;
+      if (haversineM(p, { lat, lon }) > 60) continue;
+      const tags = { fuel: { amenity: 'fuel' }, parking: { amenity: 'parking' }, car: { shop: 'car_repair' }, ferry_terminal: { amenity: 'ferry_terminal' }, gate: { barrier: 'gate' }, lift_gate: { barrier: 'lift_gate' }, toll_booth: { barrier: 'toll_booth' } }[k];
+      if (tags) els.push({ type: 'node', id: 1, lat, lon, tags });
+    }
+    // cruzamento: ponta de uma rua encostando em outra que não é continuação dela
+    let cross = null;
+    for (const a of surface) for (const v of a.geometry) {
+      const dv = haversineM(p, v);
+      if (dv > 35 || (cross !== null && dv >= cross)) continue;
+      if (surface.filter((b) => b !== a && pointToPolylineM(v, b.geometry) < 3).length >= 2) cross = dv;
+    }
+    if (cross !== null) els.push({ type: 'node', id: 1, ...offsetM(p, 0, cross), tags: { highway: 'traffic_signals' } });
+    const ctx = parseOverpass({ elements: els }, p, DEFAULT_CONFIG, 'tiles');
+    return { ...ctx, roadName: ctx.roadClass ? streetName(p) || null : null };
+  }
   const webRoad = {
     async lookup(lat, lon) {
-      const key = 'th:osm:' + geohash(lat, lon, 8);
-      const hit = store.get(key, null);
-      if (hit && Date.now() - hit.at < 30 * 864e5) return { ...hit.ctx, source: 'osm-cache' };
+      const p = { lat, lon }, hit = seen.find((s) => haversineM(s.p, p) < 12);
+      if (hit) return hit.ctx;
       onLookup && onLookup();
-      const body = 'data=' + encodeURIComponent(buildOverpassQuery(lat, lon));
-      let last = 'sem resposta';
-      for (let round = 0; round < 2; round++) {
-        if (round) await sleep(4000);
-        for (const url of OVERPASS) {
-          try {
-            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, signal: AbortSignal.timeout(20000) });
-            if (!res.ok) { last = 'HTTP ' + res.status; if (BUSY.has(res.status)) continue; else break; }
-            const text = await res.text();
-            const problem = overpassProblem(text);
-            if (problem) { last = problem; continue; } // servidor com defeito: nunca concluir "sem via"
-            const ctx = parseOverpass(JSON.parse(text), { lat, lon }, DEFAULT_CONFIG, 'osm');
-            store.set(key, { at: Date.now(), ctx });
-            return ctx;
-          } catch (e) { last = e.name === 'TimeoutError' ? 'tempo esgotado' : e.message; }
-        }
+      if (!map) throw new Error('mapa indisponível neste navegador');
+      const inView = () => T && lastPos && haversineM(lastPos, p) < 900;
+      if (!inView()) { // fechamento ou GPX: leva o mapa (escondido) até o ponto e espera ele chegar
+        map.jumpTo({ center: [lon, lat], zoom: 16, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+        for (let i = 0; i < 60 && !(ready && tileReady(p)); i++) await sleep(150);
       }
-      throw new Error('mapa indisponível (' + last + ')');
+      const ctx = readTiles(p);
+      if (!ctx) throw new Error('o mapa dessa região não carregou');
+      seen.push({ p, ctx });
+      return ctx;
     },
   };
-
   const webWeather = {
     async isRaining(lat, lon, t) {
       const hour = Math.floor(t / 36e5) * 3600;
       const key = `th:wx:${lat.toFixed(2)},${lon.toFixed(2)}:${hour}`;
       const hit = store.get(key, undefined);
       if (hit !== undefined) return hit;
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=precipitation&past_days=2&forecast_days=1&timezone=GMT&timeformat=unixtime`;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&hourly=precipitation&past_days=2&forecast_days=1&timezone=GMT&timeformat=unixtime`;
       const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
       if (!res.ok) return null;
       const j = await res.json();
       const i = (j.hourly?.time ?? []).indexOf(hour);
       const mm = i >= 0 ? j.hourly.precipitation[i] : null;
       const v = mm == null ? null : mm >= DEFAULT_CONFIG.scoring.rainMinMm;
-      store.set(key, v);
+      if (v !== null) store.set(key, v);
       return v;
     },
   };
+  async function searchPlace(q, near) {
+    const p = new URLSearchParams({ format: 'jsonv2', limit: '6', countrycodes: 'br', 'accept-language': 'pt-BR', q });
+    if (near) p.set('viewbox', [near.lon - 0.5, near.lat + 0.5, near.lon + 0.5, near.lat - 0.5].map((x) => x.toFixed(2)).join(','));
+    const r = await fetch('https://nominatim.openstreetmap.org/search?' + p, { signal: AbortSignal.timeout(12000) });
+    if (!r.ok) throw new Error('busca indisponível (HTTP ' + r.status + ')');
+    return (await r.json()).map((x) => ({ lat: +x.lat, lon: +x.lon, name: x.name || x.display_name.split(',')[0], full: x.display_name }));
+  }
+  async function fetchRoute(a, b) {
+    const path = `/route/v1/driving/${a.lon.toFixed(5)},${a.lat.toFixed(5)};${b.lon.toFixed(5)},${b.lat.toFixed(5)}?overview=full&geometries=geojson`;
+    let last;
+    for (const base of ['https://routing.openstreetmap.de/routed-car', 'https://router.project-osrm.org']) {
+      try {
+        const r = await fetch(base + path, { signal: AbortSignal.timeout(12000) });
+        const j = await r.json();
+        if (j.code !== 'Ok') { last = new Error('não achei caminho de carro até lá'); continue; }
+        const rt = j.routes[0];
+        return { line: rt.geometry.coordinates.map(([lon, lat]) => ({ lat, lon })), dest: { lat: b.lat, lon: b.lon, name: b.name }, distanceM: rt.distance, durationS: rt.duration };
+      } catch (e) { last = e; }
+    }
+    throw last;
+  }
+  const getPos = () => new Promise((ok, no) => {
+    if (!navigator.geolocation) return no(new Error('sem GPS'));
+    navigator.geolocation.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), (e) => no(new Error(e.code === 1 ? 'localização não permitida' : 'GPS sem sinal')), { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  });
+  /** TomTom (opcional): velocidade real do trecho agora. */
+  async function tomtomFlow(key, lat, lon) {
+    const r = await fetch(`https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/14/json?unit=KMPH&point=${lat.toFixed(5)},${lon.toFixed(5)}&key=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 401 ? 'a TomTom recusou a chave' : r.status === 429 ? 'limite de uso atingido' : 'HTTP ' + r.status);
+    const f = (await r.json()).flowSegmentData;
+    return { currentKmh: f.roadClosure ? 0 : f.currentSpeed, freeFlowKmh: f.freeFlowSpeed, closed: !!f.roadClosure };
+  }
 
-  /* ================= cenários do simulador ================= */
-  const CTX = {
-    avenida: () => S.publicRoad({ name: 'Av. Simulada' }),
-    residencial: () => S.publicRoad({ name: 'Rua Simulada', roadClass: 'residential' }),
-    semaforo: () => S.publicRoad({ name: 'Av. Simulada', signal: true }),
-    pedagio: () => S.publicRoad({ name: 'Rodovia Simulada', roadClass: 'motorway', tollM: 30 }),
-    portaria: () => S.publicRoad({ name: 'Rua do Condomínio', gateM: 8 }),
-    estacionamento: () => S.parking(),
-    drive: () => S.driveThru(),
-    trem: () => ({ ...S.publicRoad(), verdict: 'off_road', offRoadReason: 'ferrovia', roadClass: null, roadName: null, railwayM: 3 }),
+  /* ================= mapa 3D ================= */
+  const LOOKS = {
+    cidade: {
+      name: 'Cidade',
+      day: { land: '#eadfc6', wood: '#6fbf5a', park: '#93d36f', water: '#45b4ee', road: '#5a606f', edge: '#fbf6ea', hw: '#474d5c', hwEdge: '#ffd257', lane: '#f7f3e6', lane2: '#ffd257', shadow: '#8a7f66', rail: '#8d8778', trail: '#36a3ff', ink: '#ffffff', halo: '#3a404e', sky: '#5cc0f5', fog: '#fdf0d5', light: 0.3, walls: [['#f0a07a', '#8fd3ee'], ['#f6d79b', '#7cc3e0'], ['#a9c6e8', '#e9f7ff'], ['#ef8f8f', '#a6e0f2']], roofs: ['#d9774f', '#dba94e', '#6f97c9', '#c95f66'], crown: '#4fae4a', crown2: '#69c65a', trunk: '#8a5a35' },
+      night: { land: '#2a3350', wood: '#24564a', park: '#2d6350', water: '#174a86', road: '#3b4260', edge: '#5d688f', hw: '#4a4463', hwEdge: '#ffae42', lane: '#aab3d6', lane2: '#ffc25a', shadow: '#161c30', rail: '#59607f', trail: '#5cc8ff', ink: '#ffffff', halo: '#1c2338', sky: '#101a3c', fog: '#39446e', light: 0.25, lit: 0.45, walls: [['#5b4f74', '#ffd98a'], ['#54608f', '#ffe7ac'], ['#3f5380', '#ffcf6e'], ['#6a4d63', '#ffdf9a']], roofs: ['#74658f', '#6b78aa', '#54699c', '#83617b'], crown: '#2c7a55', crown2: '#388f63', trunk: '#4d3a35' },
+    },
+    neon: {
+      name: 'Neon',
+      day: { land: '#0c1022', wood: '#0e2b2a', park: '#103330', water: '#0a2f55', road: '#1f2748', edge: '#2fd3ff', hw: '#33231c', hwEdge: '#ff8b2f', lane: '#2fd3ff', lane2: '#ffb347', shadow: '#05070f', rail: '#38406a', trail: '#f3f2ea', ink: '#d8f6ff', halo: '#0a0e1e', sky: '#060814', fog: '#1a2350', light: 0.2, lit: 0.55, walls: [['#141b3a', '#ffcf5a'], ['#17213f', '#5fe3ff'], ['#121836', '#ffe9b0'], ['#1a1f3d', '#ff9d5c']], roofs: ['#26305c', '#22407a', '#1f2a55', '#3a3357'], crown: '#148a6a', crown2: '#1fb58a', trunk: '#1c2440' },
+    },
+    claro: {
+      name: 'Claro',
+      day: { land: '#e6e8dc', wood: '#a9cf97', park: '#bcdca6', water: '#79bce8', road: '#ffffff', edge: '#c9ccbd', hw: '#ffd98a', hwEdge: '#dba04a', lane: '#e2e4da', lane2: '#fff2cc', shadow: '#8f9584', rail: '#a5a79c', trail: '#2f6bff', ink: '#4b5162', halo: '#ffffff', sky: '#9fd0f2', fog: '#e9eee6', light: 0.35, walls: null, roofs: ['#e3dccd', '#d6dbe3', '#ded5c3', '#cfd6df'], crown: '#8fbf7c', crown2: '#a4cf90', trunk: '#a58c74' },
+    },
   };
-  const PRESETS = [
-    { id: 'jam', name: 'Engarrafamento de 12 min', desc: 'devagar a 4 km/h numa avenida', segs: [['drive', 40, 120], ['crawl', 4, 720], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
-    { id: 'stopgo', name: 'Anda e para, 10 min', desc: '20 s parado, 10 s andando, repetindo', segs: [['drive', 40, 120], ['stopgo', 10, 600], ['drive', 40, 120]], ctx: 'avenida', hour: '08:00' },
-    { id: 'lights', name: '3 semáforos', desc: 'paradas de 45 s, 50 s e 80 s', segs: [['drive', 40, 120], ['stop', 0, 45], ['drive', 40, 120], ['stop', 0, 50], ['drive', 40, 120], ['stop', 0, 80], ['drive', 40, 120]], ctx: 'semaforo', hour: '14:00' },
-    { id: 'drop', name: 'Deixar alguém (3 min parado)', desc: 'parado de uma vez, sem anda e para', segs: [['drive', 40, 120], ['stop', 0, 180], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
-    { id: 'park', name: 'Procurar vaga na chegada', desc: 'devagar em rua residencial no fim', segs: [['drive', 40, 300], ['crawl', 5, 150]], ctx: 'residencial', hour: '14:00' },
-    { id: 'toll', name: 'Fila curta de pedágio', desc: '2 min de anda e para perto da cabine', segs: [['drive', 60, 120], ['stopgo', 6, 120], ['drive', 60, 120]], ctx: 'pedagio', hour: '14:00' },
-    { id: 'mall', name: 'Estacionamento do shopping', desc: '5 min parado dentro do estacionamento', segs: [['drive', 30, 120], ['stop', 0, 300], ['drive', 30, 120]], ctx: 'estacionamento', hour: '14:00' },
-    { id: 'closed', name: 'Via interditada (20 min no pico)', desc: 'tudo parado por acidente', segs: [['drive', 40, 120], ['stop', 0, 1200], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
-    { id: 'pause', name: 'Parado 25 min fora do pico', desc: 'parece que estacionou na rua', segs: [['drive', 30, 60], ['stop', 0, 1500], ['drive', 30, 60]], ctx: 'avenida', hour: '14:00' },
+  const isNight = () => { const h = new Date().getHours(); return h < 6 || h >= 18; };
+  const pickLook = () => { const l = LOOKS[store.get(LOOK, 'cidade')] ?? LOOKS.cidade; return isNight() && l.night ? l.night : l.day; };
+  let C = pickLook();
+  /** Fachada com janelas, desenhada na hora. À noite, só parte das janelas fica acesa. */
+  function facade([wall, win], seed) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = wall; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = 'rgba(0,0,0,.10)'; for (let y = 0; y < 64; y += 16) g.fillRect(0, y, 64, 2);
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const on = !C.lit || ((x * 7 + y * 13 + seed * 5) % 10) / 10 < C.lit;
+      g.fillStyle = on ? win : 'rgba(0,0,0,.28)';
+      g.fillRect(x * 16 + 4, y * 16 + 5, 8, 8);
+      if (on) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x * 16 + 4, y * 16 + 5, 8, 2); }
+    }
+    return g.getImageData(0, 0, 64, 64);
+  }
+  const fc = (features = []) => ({ type: 'FeatureCollection', features });
+  const lineF = (pts) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts.map((p) => [p.lon, p.lat]) } });
+
+  function mapStyle() {
+    const cls = (...c) => ['match', ['get', 'class'], c, true, false];
+    const w = (a, b, c) => ['interpolate', ['exponential', 1.6], ['zoom'], 11, a, 15, b, 18, c];
+    const L = { 'line-cap': 'round', 'line-join': 'round' };
+    const road = (id, filter, color, width, minzoom = 5) => ({ id, type: 'line', source: 'ofm', 'source-layer': 'transportation', minzoom, filter: ['all', filter, ['!=', ['coalesce', ['get', 'brunnel'], ''], 'tunnel']], layout: L, paint: { 'line-color': color, 'line-width': width } });
+    const lane = (id, filter, color, width) => ({ ...road(id, filter, color, width, 15.5), layout: {}, paint: { 'line-color': color, 'line-width': width, 'line-dasharray': [5, 6] } });
+    const minor = cls('minor', 'service'), mid = cls('secondary', 'tertiary', 'primary'), big = cls('motorway', 'trunk');
+    const own = (id, source, color, width, extra = {}) => ({ id, type: 'line', source, layout: L, paint: { 'line-color': color, 'line-width': width, ...extra } });
+    const height = ['min', 110, ['max', 4, ['coalesce', ['get', 'render_height'], 6]]];
+    const pick = (a) => ['match', ['%', ['floor', ['/', ['to-number', ['id'], 0], 10]], 4], 0, a[0], 1, a[1], 2, a[2], a[3]];
+    const solid = { type: 'fill-extrusion', source: 'ofm', 'source-layer': 'building', minzoom: 14.5, filter: ['!=', ['get', 'hide_3d'], true] };
+    const tree = (id, part, color) => ({ id, type: 'fill-extrusion', source: 'trees', minzoom: 14.5, filter: ['==', ['get', 'p'], part], paint: { 'fill-extrusion-color': color, 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'] } });
+    return {
+      version: 8,
+      glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+      light: { anchor: 'map', position: [1.3, 215, 40], color: '#ffffff', intensity: C.light },
+      sky: { 'sky-color': C.sky, 'horizon-color': C.fog, 'fog-color': C.fog, 'sky-horizon-blend': 0.5, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.8 },
+      sources: {
+        ofm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+        route: { type: 'geojson', data: fc() }, trail: { type: 'geojson', data: fc() }, jam: { type: 'geojson', data: fc() }, trees: { type: 'geojson', data: fc() },
+      },
+      layers: [
+        { id: 'bg', type: 'background', paint: { 'background-color': C.land } },
+        { id: 'wood', type: 'fill', source: 'ofm', 'source-layer': 'landcover', filter: cls('wood', 'grass'), paint: { 'fill-color': ['match', ['get', 'class'], 'wood', C.wood, C.park] } },
+        { id: 'park', type: 'fill', source: 'ofm', 'source-layer': 'park', paint: { 'fill-color': C.park } },
+        { id: 'water', type: 'fill', source: 'ofm', 'source-layer': 'water', paint: { 'fill-color': C.water } },
+        { id: 'river', type: 'line', source: 'ofm', 'source-layer': 'waterway', paint: { 'line-color': C.water, 'line-width': w(1, 4, 14) } },
+        { id: 'shadow', type: 'fill', source: 'ofm', 'source-layer': 'building', minzoom: 15, paint: { 'fill-color': C.shadow, 'fill-opacity': 0.4, 'fill-translate': [9, -6], 'fill-translate-anchor': 'map' } },
+        road('minor-e', minor, C.edge, w(0, 9, 42), 13), road('mid-e', mid, C.edge, w(2, 15, 62)), road('big-e', big, C.hwEdge, w(3, 17, 70)),
+        road('minor', minor, C.road, w(0, 6.5, 33), 13), road('mid', mid, C.road, w(1.4, 12, 52)), road('big', big, C.hw, w(2, 14, 62)),
+        lane('mid-l', mid, C.lane, w(0, 0.8, 2.4)), lane('big-l', big, C.lane2, w(0, 1, 3)),
+        { ...road('rail', cls('rail', 'transit'), C.rail, w(1, 2.5, 6), 12), layout: {}, paint: { 'line-color': C.rail, 'line-width': w(1, 2.5, 6), 'line-dasharray': [3, 2] } },
+        own('route-glow', 'route', '#ffffff', 11, { 'line-opacity': 0.85 }), own('route-line', 'route', '#ff9d3c', 6),
+        own('trail-line', 'trail', C.trail, 8),
+        own('jam-glow', 'jam', '#ff2e4c', 26, { 'line-blur': 14, 'line-opacity': 0.6 }), own('jam-line', 'jam', '#ff2e4c', 10),
+        { id: 'names', type: 'symbol', source: 'ofm', 'source-layer': 'transportation_name', minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name'], ''], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-max-angle': 30, 'text-padding': 14 }, paint: { 'text-color': C.ink, 'text-halo-color': C.halo, 'text-halo-width': 1.6 } },
+        tree('trunk', 0, C.trunk), tree('crown', 1, C.crown), tree('crown2', 2, C.crown2),
+        { ...solid, id: 'build', paint: { ...(C.walls ? { 'fill-extrusion-pattern': pick(['w0', 'w1', 'w2', 'w3']) } : { 'fill-extrusion-color': pick(C.roofs) }), 'fill-extrusion-height': height, 'fill-extrusion-base': ['min', 109, ['coalesce', ['get', 'render_min_height'], 0]], 'fill-extrusion-vertical-gradient': true } },
+        ...(C.walls ? [{ ...solid, id: 'roof', paint: { 'fill-extrusion-color': pick(C.roofs), 'fill-extrusion-base': height, 'fill-extrusion-height': ['+', height, 0.8] } }] : []),
+      ],
+    };
+  }
+
+  /** Árvores nos parques e gramados perto do carro. Mesma árvore no mesmo lugar, sempre. */
+  let treesAt = null;
+  function plantTrees(p) {
+    if (!ready || (treesAt && haversineM(treesAt, p) < 120)) return;
+    const polys = [];
+    for (const l of ['landcover', 'park']) for (const f of map.querySourceFeatures('ofm', { sourceLayer: l })) {
+      if (l === 'landcover' && !['wood', 'grass'].includes(f.properties.class)) continue;
+      for (const g of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : []) {
+        let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
+        for (const [x, y] of g[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        if (x1 > p.lon - 0.0045 && x0 < p.lon + 0.0045 && y1 > p.lat - 0.0045 && y0 < p.lat + 0.0045) polys.push({ x0, x1, y0, y1, ring: g[0].map(([lon, lat]) => ({ lat, lon })) });
+      }
+    }
+    if (!polys.length && !map.areTilesLoaded()) return;
+    treesAt = { lat: p.lat, lon: p.lon };
+    const S0 = 0.0002, out = [], gx = Math.round(p.lon / S0), gy = Math.round(p.lat / S0);
+    const rnd = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+    for (let r = 0; r <= 20 && out.length < 540; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
+      if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; // de dentro para fora
+      const a = gx + i, b = gy + j;
+      const q = { lon: (a + (rnd(a, b, 1) - 0.5) * 0.8) * S0, lat: (b + (rnd(a, b, 2) - 0.5) * 0.8) * S0 };
+      if (!polys.some((o) => q.lon > o.x0 && q.lon < o.x1 && q.lat > o.y0 && q.lat < o.y1 && pointInPolygon(q, o.ring))) continue;
+      const size = 0.8 + rnd(a, b, 3) * 0.7;
+      const disc = (rad, pr) => ({ type: 'Feature', properties: pr, geometry: { type: 'Polygon', coordinates: [[0, 1, 2, 3, 4, 5, 6].map((k) => { const o = offsetM(q, Math.cos((k * Math.PI) / 3) * rad, Math.sin((k * Math.PI) / 3) * rad); return [o.lon, o.lat]; })] } });
+      out.push(disc(0.5 * size, { p: 0, b: 0, h: 2.6 * size }), disc(3.1 * size, { p: 1, b: 2.2 * size, h: 5.4 * size }), disc(2 * size, { p: 2, b: 5.4 * size, h: 7.6 * size }));
+    }
+    setData('trees', fc(out));
+  }
+
+  /**
+   * Carro 3D desenhado direto no mapa: caixas com luz por face. O tamanho na tela é constante
+   * (46 px de comprimento). Fica por cima dos prédios de propósito: nunca some atrás de um.
+   */
+  const CAR_BOXES = [ // x0,x1 (lado) · y0,y1 (frente +) · z0,z1 (altura) · cor — em metros
+    [-0.95, -0.6, 0.85, 1.6, 0, 0.66, '#1b1d26'], [0.6, 0.95, 0.85, 1.6, 0, 0.66, '#1b1d26'], [-0.95, -0.6, -1.6, -0.85, 0, 0.66, '#1b1d26'], [0.6, 0.95, -1.6, -0.85, 0, 0.66, '#1b1d26'],
+    [-0.88, 0.88, -2.2, 2.2, 0.28, 0.86, '#ff7a2f'], [-0.78, 0.78, -1.75, 0.75, 0.86, 1.36, '#28324a'], [-0.7, 0.7, -1.5, 0.35, 1.36, 1.46, '#ff8e4b'],
+    [-0.8, -0.42, 2.2, 2.26, 0.5, 0.72, '#fff3c4'], [0.42, 0.8, 2.2, 2.26, 0.5, 0.72, '#fff3c4'], [-0.8, -0.42, -2.26, -2.2, 0.5, 0.74, '#ff3040'], [0.42, 0.8, -2.26, -2.2, 0.5, 0.74, '#ff3040'],
   ];
-
-  function segsToSynth(segs) {
-    return segs.map(([kind, kmh, s]) =>
-      kind === 'stopgo' ? { kind, s, stopS: 20, goS: 10, goKmh: kmh || 10 } : kind === 'stop' ? { kind, s } : { kind, kmh, s },
-    );
+  function carMesh() {
+    const out = [], hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+    for (const [x0, x1, y0, y1, z0, z1, c] of CAR_BOXES) {
+      const rgb = hex(c);
+      const face = (pts, k) => { for (const i of [0, 1, 2, 0, 2, 3]) out.push(...pts[i], ...rgb.map((v) => Math.min(1, v * k))); };
+      face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], 1.08);
+      face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], 0.82);
+      face([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], 0.95);
+      face([[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]], 0.7);
+      face([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], 0.88);
+    }
+    return new Float32Array(out);
   }
-  function simStart(hour) {
-    // próxima terça-feira passada, no horário escolhido (dia útil)
-    const d = new Date();
-    d.setDate(d.getDate() - ((d.getDay() + 5) % 7)); // última terça (ou hoje)
-    const [h, m] = hour.split(':').map(Number);
-    d.setHours(h, m, 0, 0);
-    return d.toISOString();
+  const mul = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
+  const car = { from: null, to: null, t0: 0, ms: 0 };
+  /** posição do carro neste instante, deslizando entre um ponto de GPS e outro junto com a câmera */
+  function carNow() {
+    const k = car.ms ? Math.min(1, (performance.now() - car.t0) / car.ms) : 1, a = car.from, b = car.to;
+    const turn = ((b.bearing - a.bearing + 540) % 360) - 180;
+    return { lat: a.lat + (b.lat - a.lat) * k, lon: a.lon + (b.lon - a.lon) * k, bearing: a.bearing + turn * k, moving: k < 1 };
   }
+  const carLayer = {
+    id: 'car', type: 'custom', renderingMode: '3d',
+    onAdd(_, gl) {
+      const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      this.p = gl.createProgram();
+      gl.attachShader(this.p, sh(gl.VERTEX_SHADER, 'uniform mat4 m;attribute vec3 a;attribute vec3 c;varying vec3 v;void main(){v=c;gl_Position=m*vec4(a,1.0);}'));
+      gl.attachShader(this.p, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.0);}'));
+      gl.linkProgram(this.p);
+      this.a = gl.getAttribLocation(this.p, 'a'); this.c = gl.getAttribLocation(this.p, 'c'); this.m = gl.getUniformLocation(this.p, 'm');
+      const mesh = carMesh();
+      this.n = mesh.length / 6;
+      this.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
+    },
+    render(gl, arg) {
+      if (!car.to) return;
+      const p = carNow(), mc = maplibregl.MercatorCoordinate.fromLngLat([p.lon, p.lat], 0);
+      const mpp = (78271.5 * Math.cos((p.lat * Math.PI) / 180)) / 2 ** map.getZoom();
+      const s = mc.meterInMercatorCoordinateUnits() * Math.max(1, (46 * mpp) / 4.4), r = (p.bearing * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r);
+      // gira no chão (norte = -y no Mercator), aumenta e leva até o lugar; conta em 64 bits para não tremer
+      const model = [s * co, s * si, 0, 0, s * si, -s * co, 0, 0, 0, 0, s, 0, mc.x, mc.y, mc.z, 1];
+      const mvp = mul(Array.from(arg.defaultProjectionData?.mainMatrix ?? arg), model);
+      gl.useProgram(this.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.b);
+      gl.enableVertexAttribArray(this.a); gl.vertexAttribPointer(this.a, 3, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(this.c); gl.vertexAttribPointer(this.c, 3, gl.FLOAT, false, 24, 12);
+      gl.uniformMatrix4fv(this.m, false, new Float32Array(mvp));
+      gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.depthRange(0, 1);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, this.n);
+    },
+  };
 
-  /* ================= processamento ================= */
-  async function runEngine(trip) {
-    const deps =
-      trip.source === 'sim'
-        ? { road: S.fixedRoad(CTX[trip.sim.ctx]()), weather: S.weather(!!trip.sim.rain) }
-        : { road: webRoad, weather: webWeather };
-    return processTrip({ id: trip.id, fixes: trip.fixes, mode: trip.mode, utcOffsetMin: OFFSET }, deps);
-  }
-
-  async function processAndShow(trip, statusEl) {
-    let n = 0;
-    onLookup = () => { n++; if (statusEl) statusEl.innerHTML = `<span class="spinner"></span>consultando o mapa (${n})…`; };
+  let map = null, ready = false, destMk = null, lastPos = null;
+  const pendingData = {};
+  function initMap() {
+    if (typeof maplibregl === 'undefined') return;
     try {
-      trip.result = await runEngine(trip);
-    } finally {
-      onLookup = null;
+      map = new maplibregl.Map({
+        container: 'map', style: mapStyle(), center: [-46.6559, -23.5614], zoom: 16.4, pitch: 60, bearing: -18,
+        attributionControl: false, fadeDuration: 0, maxPitch: 65, antialias: (devicePixelRatio || 1) < 2,
+        pixelRatio: Math.min(devicePixelRatio || 1, 2), // tela 3x não precisa de 3x no mapa: poupa bateria
+      });
+    } catch { map = null; return; } // sem WebGL: fica o fundo quadriculado, e a viagem funciona igual
+    map.on('styleimagemissing', (e) => { const i = 'w0 w1 w2 w3'.split(' ').indexOf(e.id); if (i >= 0 && C.walls && !map.hasImage(e.id)) map.addImage(e.id, facade(C.walls[i], i), { pixelRatio: 2 }); });
+    map.on('idle', () => { if (!T) { const c = map.getCenter(); plantTrees({ lat: c.lat, lon: c.lng }); } });
+    map.on('style.load', () => { ready = true; treesAt = null; map.addLayer(carLayer); for (const [k, v] of Object.entries(pendingData)) map.getSource(k)?.setData(v); showTraffic(); });
+    let failed = false; // bloco que falhou no túnel: pede de novo quando a internet volta
+    map.on('error', () => { failed = true; });
+    addEventListener('online', () => { const s = failed && ready && map.getSource('ofm'); if (s?.tiles) { failed = false; s.setTiles(s.tiles); } });
+    navigator.permissions?.query({ name: 'geolocation' }).then((p) => p.state === 'granted' && getPos()).then((p) => { if (p && !T) { setCar(p); map.jumpTo({ center: [p.lon, p.lat] }); } }).catch(() => {});
+  }
+  function setLook(id) {
+    store.set(LOOK, id);
+    C = pickLook();
+    if (!map) return;
+    ready = false;
+    map.setStyle(mapStyle(), { diff: false });
+  }
+  function setData(src, data) { pendingData[src] = data; if (ready) map.getSource(src)?.setData(data); }
+  function setCar(p, bearing = car.to?.bearing ?? 0, ms = 0) {
+    lastPos = { lat: p.lat, lon: p.lon };
+    const to = { lat: p.lat, lon: p.lon, bearing };
+    car.from = car.to && ms ? carNow() : to;
+    car.to = to; car.t0 = performance.now(); car.ms = ms;
+    if (!ms) map?.triggerRepaint();
+    else if (map && !gliding) glide();
+  }
+  /** Move câmera e carro juntos, no máximo 20 quadros por segundo (10 com bateria fraca); parado, não redesenha nada. */
+  let gliding = false, lowBattery = false;
+  function battery(b) {
+    const low = !b.charging && b.level <= 0.2;
+    if (low === lowBattery) return;
+    lowBattery = low;
+    if (!map) return;
+    map.setPixelRatio(low ? 1 : Math.min(devicePixelRatio || 1, 2));
+    if (ready) for (const l of ['shadow', 'roof', 'trunk', 'crown', 'crown2', 'build']) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', low ? 'none' : 'visible');
+  }
+  navigator.getBattery?.().then((b) => { battery(b); b.onlevelchange = b.onchargingchange = () => battery(b); }).catch(() => {});
+  function glide() {
+    gliding = true;
+    const p = carNow();
+    map.jumpTo({ center: [p.lon, p.lat], bearing: p.bearing, pitch: 60, zoom: 17.2, padding: { top: innerHeight * 0.2, bottom: 0, left: 0, right: 0 } });
+    if (p.moving && T) setTimeout(glide, lowBattery ? 100 : 50); else gliding = false;
+  }
+  const FLAG = '<svg width="34" height="44" viewBox="0 0 34 44"><path d="M17 43C17 43 32 27 32 16A15 15 0 0 0 2 16c0 11 15 27 15 27z" fill="#ff7a2f" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="5.5" fill="#fff"/></svg>';
+  function drawRoute(route) {
+    setData('route', fc(route ? [lineF(route.line)] : []));
+    destMk?.remove(); destMk = null;
+    if (route && map) { const el = document.createElement('div'); el.innerHTML = FLAG; destMk = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([route.dest.lon, route.dest.lat]).addTo(map); }
+  }
+  function fitRoute(route) {
+    if (!map) return;
+    const b = new maplibregl.LngLatBounds();
+    for (const p of route.line) b.extend([p.lon, p.lat]);
+    map.fitBounds(b, { animate: true, padding: { top: 110, bottom: Math.min(360, innerHeight * 0.5), left: 40, right: 40 }, pitch: 0, bearing: 0, duration: 600, maxZoom: 15 });
+  }
+  function showTraffic() {
+    if (!ready) return;
+    const key = ttKey();
+    if (map.getLayer('tt')) map.removeLayer('tt');
+    if (map.getSource('tt')) map.removeSource('tt');
+    if (!key) return;
+    map.addSource('tt', { type: 'raster', tileSize: 256, maxzoom: 18, tiles: [`https://api.tomtom.com/traffic/map/4/tile/flow/relative0-dark/{z}/{x}/{y}.png?tileSize=256&key=${encodeURIComponent(key)}`] });
+    map.addLayer({ id: 'tt', type: 'raster', source: 'tt', paint: { 'raster-opacity': 0.8, 'raster-fade-duration': 0 } }, 'route-line');
+  }
+  /** Nome da rua mais próxima, lido do próprio mapa já baixado. */
+  function streetName(p) {
+    if (!ready) return '';
+    let best = 40, name = '';
+    for (const f of map.querySourceFeatures('ofm', { sourceLayer: 'transportation_name' })) {
+      const n = f.properties.name || f.properties.ref;
+      if (!n) continue;
+      for (const l of f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : []) {
+        const d = pointToPolylineM(p, l.map(([lon, lat]) => ({ lat, lon })));
+        if (d < best) { best = d; name = n; }
+      }
     }
-    const trips = loadTrips().filter((t) => t.id !== trip.id);
-    if (trip.source !== 'sim' && trip.fixes?.length > 1) {
-      const pos = (f) => ({ lat: f.lat, lon: f.lon });
-      trip.ends = { a: pos(trip.fixes[0]), b: pos(trip.fixes[trip.fixes.length - 1]) };
-      const history = trips
-        .filter((t) => t.source !== 'sim' && t.ends && t.result?.status === 'ok' && t.result.startT < trip.result.startT)
-        .map((t) => ({ ...t.ends, distanceM: t.result.distanceM, stuckMin: t.result.totals.countedMin, detour: !!t.settle?.detour }));
-      trip.settle = settleTrip(trip.result, trip.quest ?? null, trip.ends, history);
-    }
-    trips.unshift(trip);
-    trips.sort((a, b) => b.createdAt - a.createdAt);
-    saveTrips(trips.slice(0, 60));
-    showResult(trip.id);
+    return name;
   }
 
-  /** pontos da viagem já com missão e desvio (antes do teto diário) */
-  const ptsOf = (t) => t.settle?.points ?? t.result.totals.points;
-
-  function awardedMap(trips) {
-    const real = trips.filter((t) => t.source !== 'sim' && t.result && t.result.status === 'ok');
-    return applyDailyCap(real.map((t) => ({ id: t.id, dayKey: t.result.dayKey, startT: t.result.startT, points: ptsOf(t) })), DEFAULT_CONFIG.scoring.dailyCap);
+  /* ================= páginas ================= */
+  function openPage(title, html) {
+    $('pageTitle').textContent = title;
+    $('pageBody').innerHTML = html;
+    $('page').classList.add('on');
+    $('page').scrollTop = 0;
   }
+  function goHome() { $('page').classList.remove('on'); renderHome(); }
+  $('backBtn').onclick = goHome;
 
-  /* ================= telas ================= */
-  function show(id) {
-    for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
-    $('backBtn').style.display = id === 'home' ? 'none' : 'block';
-    window.scrollTo(0, 0);
-    if (id === 'home') renderHome();
-  }
-  $('backBtn').onclick = () => show('home');
-
+  let route = null; // rota escolhida para a próxima viagem
   function renderHome() {
     const trips = loadTrips();
     const aw = awardedMap(trips);
-    const today = localParts(Date.now(), OFFSET).dayKey;
     const wd = (new Date().getDay() + 6) % 7;
     const weekStart = localParts(Date.now() - wd * 864e5, OFFSET).dayKey;
-    let week = 0, tday = 0, wmin = 0;
-    for (const t of trips) {
-      if (t.source === 'sim' || !t.result) continue;
-      const k = t.result.dayKey;
-      if (k >= weekStart) { week += aw.get(t.id) ?? 0; wmin += t.result.totals.countedMin; }
-      if (k === today) tday += aw.get(t.id) ?? 0;
-    }
-    $('weekPts').textContent = num(week);
-    $('todayPts').textContent = num(tday);
-    $('weekMin').textContent = dur(wmin * 60);
+    $('weekPts').textContent = num(real(trips).filter((t) => t.result.dayKey >= weekStart).reduce((s, t) => s + (aw.get(t.id) ?? 0), 0));
 
-    $('tripList').innerHTML = trips.length
-      ? trips.slice(0, 30).map((t) => {
-          const r = t.result;
-          const pts = t.source === 'sim' ? r.totals.points : aw.get(t.id) ?? 0;
-          const tag = t.source === 'sim' ? 'simulação' : t.source === 'gpx' ? 'GPX' : 'GPS';
-          return `<div class="item" data-id="${esc(t.id)}"><div class="t"><b>${esc(t.title || (ddmm(r.startT) + ' · ' + hhmm(r.startT)))}</b><span>${tag} · ${dur(r.totals.countedMin * 60)} preso · ${statusText(r)}</span></div><div class="pts">+${num(pts)}</div></div>`;
-        }).join('')
-      : '<p style="margin-top:8px">Nenhuma ainda. Comece pelo simulador.</p>';
-    for (const el of document.querySelectorAll('#tripList .item')) el.onclick = () => showResult(el.dataset.id);
+    $('destBox').innerHTML = `<div class="dest" id="destBtn" role="button" tabindex="0"><div class="t">${route ? `${esc(route.dest.name)}<small>${km(route.distanceM)} · ${dur(route.durationS)} sem trânsito</small>` : 'Para onde?<small>opcional</small>'}</div>${route ? '<button class="x" id="destDel" aria-label="Tirar destino">×</button>' : ''}</div>`;
+    $('destBtn').onclick = pageDest;
+    if (route) $('destDel').onclick = (e) => { e.stopPropagation(); route = null; drawRoute(null); renderHome(); };
 
-    renderQuests();
-    renderMap();
+    $('who').innerHTML = WHOS.map(([v, l]) => `<button data-w="${v}" class="${who === v ? 'on' : ''}">${l}</button>`).join('');
+    for (const b of $('who').children) b.onclick = () => { who = b.dataset.w; renderHome(); };
 
-    const draft = store.get(DRAFT, null);
-    $('draftBox').innerHTML = draft && draft.fixes?.length > 1
-      ? `<div class="card"><div class="eyebrow">Caçada interrompida</div><p style="margin:6px 0 10px">Achei uma caçada de ${hhmm(draft.startedAt)} com ${draft.fixes.length} pontos que não foi encerrada.</p><button class="btn primary" id="draftGo">Processar agora</button><button class="btn" id="draftDel">Descartar</button></div>`
-      : '';
+    const draft = opened(store.get(DRAFT, null));
+    $('draftBox').innerHTML = draft?.fixes?.length > 1 ? `<p>Viagem das ${hhmm(draft.startedAt)} não foi encerrada.</p><div class="row" style="margin-bottom:12px"><button class="btn y" id="draftGo">Fechar ela</button><button class="btn" id="draftDel">Descartar</button></div>` : '';
     if ($('draftGo')) {
-      $('draftGo').onclick = () => finishHunt(draft);
+      $('draftGo').onclick = () => finishTrip(draft);
       $('draftDel').onclick = () => { store.del(DRAFT); renderHome(); };
     }
   }
 
-  /* ---------- missões ---------- */
-  const QUESTS = [
-    { id: 'patience', ic: '🐢', name: 'Paciência', desc: 'aguente 10 min seguidos de anda e para' },
-    { id: 'escape', ic: '🏃', name: 'Fuga', desc: '20% menos tempo preso que a sua média no trajeto' },
-    { id: 'rain', ic: '🌧️', name: 'Dilúvio', desc: 'pegue um trânsito na chuva' },
-  ];
-
-  /** Pontos quentes = onde VOCÊ já ficou preso. Sem histórico, não inventa nenhum. */
-  function hotspots(trips) {
-    const spots = [];
-    for (const t of trips) {
-      if (t.source === 'sim' || !t.result) continue;
-      for (const e of t.result.episodes) {
-        if (e.classification.kind !== 'TRANSITO') continue;
-        const hit = spots.find((s) => haversineM(s, e.center) <= QUEST_RULES.hotspotM);
-        const s = hit ?? { lat: e.center.lat, lon: e.center.lon, name: e.context?.roadName || 'Trecho sem nome', n: 0, min: 0, last: 0 };
-        if (!hit) spots.push(s);
-        s.n++;
-        s.min += e.durationS / 60;
-        s.last = Math.max(s.last, e.startT);
-      }
-    }
-    return spots.sort((a, b) => b.min - a.min);
+  function pageDest() {
+    openPage('Para onde?', `<form id="f"><input id="q" placeholder="Rua, bairro ou lugar" autocomplete="off" enterkeyhint="search"><button class="btn y">Buscar</button></form><p id="msg" class="mut" style="margin-top:14px">Pode ser um lugar conhecido perto. Não precisa digitar o endereço de casa: a busca e a rota são feitas por serviços de fora.</p><div id="res"></div>`);
+    $('q').focus();
+    $('f').onsubmit = async (e) => {
+      e.preventDefault();
+      const q = $('q').value.trim();
+      if (!q) return;
+      $('msg').textContent = 'Buscando...'; $('res').innerHTML = '';
+      try {
+        const list = await searchPlace(q, lastPos);
+        $('msg').textContent = list.length ? '' : 'Não achei. Tente com a cidade junto.';
+        $('res').innerHTML = list.map((p, i) => `<button class="it" data-i="${i}"><div class="t"><b>${esc(p.name)}</b><span>${esc(p.full)}</span></div></button>`).join('');
+        for (const el of $('res').children) el.onclick = async () => {
+          $('msg').textContent = 'Traçando a rota...'; $('res').innerHTML = '';
+          try {
+            const from = await getPos();
+            setCar(from);
+            route = await fetchRoute(from, list[el.dataset.i]);
+            goHome(); drawRoute(route); fitRoute(route);
+          } catch (err) { $('msg').textContent = 'Não deu: ' + err.message + '.'; }
+        };
+      } catch (err) { $('msg').textContent = 'Não deu: ' + (err.name === 'TimeoutError' ? 'a busca demorou demais' : err.message) + '.'; }
+    };
   }
 
-  function renderQuests() {
-    const q = store.get(QUEST, null);
-    const spots = hotspots(loadTrips()).slice(0, 3);
-    const same = (s) => q?.id === 'hotspot' && q.spot && haversineM(q.spot, s) < 1;
-    const row = (on, attr, ic, name, desc) => `<div class="quest ${on ? 'on' : ''}" ${attr}><div class="ic">${ic}</div><div class="t"><b>${esc(name)}</b><span>${esc(desc)}</span></div><div class="ck">${on ? '✓' : ''}</div></div>`;
-    $('questList').innerHTML =
-      QUESTS.map((m) => row(q?.id === m.id, `data-q="${m.id}"`, m.ic, m.name, `${m.desc} · +${QUEST_RULES.bonus}`)).join('') +
-      spots.map((s, i) => row(same(s), `data-s="${i}"`, '🔥', s.name, `você já ficou ${dur(s.min * 60)} preso aqui, última vez às ${hhmm(s.last)} · +${QUEST_RULES.bonus}`)).join('');
-    for (const el of document.querySelectorAll('.quest')) {
-      el.onclick = () => {
-        const next = el.dataset.q ? { id: el.dataset.q } : { id: 'hotspot', detour: false, spot: { lat: spots[el.dataset.s].lat, lon: spots[el.dataset.s].lon, name: spots[el.dataset.s].name } };
-        if (el.classList.contains('on')) store.del(QUEST);
-        else store.set(QUEST, next);
-        renderQuests();
-        if (map && next.spot && !el.classList.contains('on')) map.setView([next.spot.lat, next.spot.lon], 15);
-      };
-    }
-    $('detourBox').innerHTML = q?.id === 'hotspot'
-      ? `<div class="seg"><button data-d="0" class="${q.detour ? '' : 'on'}">É meu caminho</button><button data-d="1" class="${q.detour ? 'on' : ''}">Vou desviar · ×0,5</button></div>`
-      : '';
-    for (const b of document.querySelectorAll('#detourBox button')) b.onclick = () => { store.set(QUEST, { ...q, detour: b.dataset.d === '1' }); renderQuests(); };
+  function pageAch() {
+    const stats = achievementStats(real(loadTrips()).map(achOf), OFFSET);
+    const saved = store.get(ACH, {});
+    openPage('Medalhas', `<div class="box">${ACHIEVEMENTS.map((a) => {
+      const lv = saved[a.id] ?? 0, next = a.steps[lv], v = stats[a.id];
+      return `<div class="ach">${achIcon(a.id, lv)}<div style="flex:1"><b>${a.name}${lv ? ` · ${MEDAL[lv][0]}` : ''}</b><div class="mut">${a.desc}</div><div class="mut">${next ? `${Math.min(v, next)} de ${qty(next, a.unit)}` : 'completa'}</div><div class="prog"><i style="width:${next ? Math.min(100, (v / next) * 100) : 100}%"></i></div></div></div>`;
+    }).join('')}</div>`);
   }
-  const questName = (id) => (id === 'hotspot' ? '🔥 Ponto quente' : ((m) => m.ic + ' ' + m.name)(QUESTS.find((m) => m.id === id)));
 
-  /* ---------- mapa ---------- */
-  let map = null, layer = null, meDot = null;
-  function renderMap() {
-    if (typeof L === 'undefined') { $('mapMsg').textContent = 'Mapa indisponível agora. A caçada funciona sem ele.'; $('locBtn').style.display = 'none'; return; }
-    const trips = loadTrips().filter((t) => t.source !== 'sim' && t.result);
-    if (!map) {
-      $('mapMsg').remove();
-      map = L.map('map', { zoomControl: false }).setView([-23.5505, -46.6333], 12);
-      map.attributionControl.setPrefix(false);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-      layer = L.layerGroup().addTo(map);
-      const lastEnd = trips.find((t) => t.ends);
-      if (lastEnd) map.setView([lastEnd.ends.b.lat, lastEnd.ends.b.lon], 13);
-      // só centraliza sozinho se a permissão já foi dada; senão, espera o toque no botão
-      navigator.permissions?.query({ name: 'geolocation' }).then((p) => p.state === 'granted' && locate()).catch(() => {});
-    }
-    layer.clearLayers();
-    for (const t of trips.slice(0, 10)) {
-      if (!t.fixes) continue;
-      const step = Math.max(1, Math.floor(t.fixes.length / 300));
-      L.polyline(t.fixes.filter((_, i) => i % step === 0).map((f) => [f.lat, f.lon]), { color: '#D4FF3A', weight: 3, opacity: 0.35, interactive: false }).addTo(layer);
-      for (const e of t.result.episodes) {
-        if (e.classification.kind !== 'TRANSITO') continue;
-        L.polyline(t.fixes.filter((f) => f.t >= e.startT && f.t <= e.endT).map((f) => [f.lat, f.lon]), { color: '#FF3B47', weight: 6, opacity: 0.9, interactive: false }).addTo(layer);
-      }
-    }
-    for (const s of hotspots(trips).slice(0, 20)) {
-      L.circleMarker([s.lat, s.lon], { radius: Math.min(18, 7 + s.min / 5), color: '#FF6A1F', weight: 2, fillColor: '#FF6A1F', fillOpacity: 0.35 })
-        .bindTooltip(esc(`${s.name} · ${dur(s.min * 60)} preso em ${s.n}x`)).addTo(layer);
-    }
-    setTimeout(() => map.invalidateSize(), 0);
+  function pageHist() {
+    const trips = loadTrips().filter((t) => t.result);
+    const aw = awardedMap(trips);
+    openPage('Viagens', trips.length ? `<div class="box">${trips.slice(0, 40).map((t) => `<button class="it" data-id="${esc(t.id)}"><div class="t"><b>${esc(t.title || ddmm(t.result.startT) + (t.old ? '' : ' às ' + hhmm(t.result.startT)))}</b><span>${t.source === 'sim' ? 'simulação · ' : ''}${dur(t.result.totals.countedMin * 60)} preso${t.result.status === 'pending' ? ' · esperando o mapa' : t.result.status === 'held' ? ' · em revisão' : ''}</span></div><div class="p">${num(t.source === 'sim' ? ptsOf(t) : aw.get(t.id) ?? 0)}</div></button>`).join('')}</div>` : '<div class="box"><p>Nenhuma viagem ainda.</p></div>');
+    for (const el of document.querySelectorAll('#pageBody .it')) el.onclick = () => showResult(el.dataset.id);
   }
-  function locate() {
-    navigator.geolocation?.getCurrentPosition(
-      (p) => {
-        const at = [p.coords.latitude, p.coords.longitude];
-        if (meDot) meDot.setLatLng(at);
-        else meDot = L.circleMarker(at, { radius: 8, color: '#fff', weight: 3, fillColor: '#4DD8FF', fillOpacity: 1 }).bindTooltip('Você').addTo(map);
-        map.setView(at, 15);
-      },
-      () => { $('locBtn').textContent = 'Sem localização'; },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+
+  function pageMore() {
+    openPage('Mais', `<div class="box"><h2>Estilo do mapa</h2><div class="seg" id="lookSeg">${Object.entries(LOOKS).map(([k, l]) => `<button data-l="${k}" class="${store.get(LOOK, 'cidade') === k ? 'on' : ''}">${l.name}</button>`).join('')}</div></div>${TOMTOM ? '<button class="btn y" id="mTT">Trânsito ao vivo no mapa</button>' : ''}<button class="btn" id="mLab">Laboratório de cenários</button><button class="btn" id="mGpx">Analisar arquivo GPX</button><button class="btn" id="mData">Seus dados</button><button class="btn" id="mCred">Créditos e licenças</button><button class="btn bad" id="mWipe" style="margin-top:34px">Apagar todos os dados</button><p class="mut" style="margin-top:14px">Versão de teste, para maiores de 18 anos. Viagens guardadas neste navegador; mapa, busca, rota e clima usam serviços de fora.</p>`);
+    if ($('mTT')) $('mTT').onclick = pageTomTom;
+    for (const b of $('lookSeg').children) b.onclick = () => { setLook(b.dataset.l); goHome(); };
+    $('mData').onclick = pageData;
+    $('mCred').onclick = pageCredits;
+    $('mLab').onclick = pageLab;
+    $('mGpx').onclick = () => $('gpxFile').click();
+    $('mWipe').onclick = () => {
+      if (!confirm('Apagar viagens, medalhas e ajustes deste navegador? Não dá para desfazer.')) return;
+      for (const k of Object.keys(localStorage)) if (k.startsWith('th:')) localStorage.removeItem(k);
+      seen.length = 0; location.reload();
+    };
+  }
+
+  function pageData() {
+    openPage('Seus dados', `<div class="box">${DATA_TEXT}</div>`);
+  }
+  function pageCredits() {
+    const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+    openPage('Créditos e licenças', `<div class="box"><h2>Mapa</h2><p>Dados © ${a('https://www.openstreetmap.org/copyright', 'colaboradores do OpenStreetMap')} (ODbL). Blocos do mapa: ${a('https://openfreemap.org', 'OpenFreeMap')} e ${a('https://www.openmaptiles.org/', 'OpenMapTiles')}. Achou erro no mapa? ${a('https://www.openstreetmap.org/fixthemap', 'Ajude a corrigir')}.</p></div>
+      <div class="box"><h2>Busca, rota e clima</h2><p>Busca: ${a('https://nominatim.org', 'Nominatim')}. Rota: ${a('https://routing.openstreetmap.de/about.html', 'FOSSGIS / OSRM')}. Clima: ${a('https://open-meteo.com/', 'Weather data by Open-Meteo.com')} (${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}).</p></div>
+      <div class="box"><h2>Programas e letras</h2><p>${a('https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt', 'MapLibre GL JS')} (BSD de 3 cláusulas). Fontes ${a('https://fonts.google.com/specimen/Press+Start+2P/license', 'Press Start 2P')} e ${a('https://fonts.google.com/specimen/Chakra+Petch/license', 'Chakra Petch')} (SIL OFL).</p></div>
+      <p class="mut">O Traffic Hunter é um projeto independente, sem ligação com nenhum app de navegação.</p>`);
+  }
+  const DATA_TEXT = `<p>Não temos servidor: suas viagens ficam guardadas neste navegador.</p>
+    <p>Para funcionar, o app consulta serviços de fora, alguns no exterior, e todos recebem o endereço IP do seu aparelho:</p>
+    <p>• <b>Mapa:</b> recebe a região que aparece na tela.<br>• <b>Clima:</b> recebe a região aproximada (cerca de 1 km) de um trecho lento.<br>• <b>Busca:</b> só se você procurar um destino. Recebe o que você digita e sua região aproximada.<br>• <b>Rota:</b> só se você escolher um destino. Recebe seu ponto de partida exato e o destino.</p>
+    <p>Conferir se uma lentidão é trânsito é feito aqui no aparelho, sem enviar o local.</p>
+    <p>O trajeto, as ruas e os horários são apagados quando você abre o app depois de 30 dias; ficam só data, minutos e pontos. Viagem não encerrada some em 48 horas.</p>
+    <p>Para apagar tudo: Mais, Apagar todos os dados. Isso não apaga registros desses serviços nem arquivos que você baixou.</p>
+    <p>Dúvidas: <a href="https://github.com/GabaMachadao/traffic-hunter/issues" target="_blank" rel="noopener">página do projeto</a>.</p>`;
+
+  function pageTomTom() {
+    const has = !!store.get(TT, null);
+    openPage('Trânsito ao vivo', `<p class="mut">Dados de trânsito © TomTom</p><div class="box"><p>Pinta no mapa as ruas travadas agora e confirma se o trecho onde você parou está mesmo congestionado. Precisa de uma chave grátis da TomTom.</p></div>
+      <div class="box"><h2>Como pegar a sua</h2><ol>
+        <li>Abra <a href="https://developer.tomtom.com/user/register" target="_blank" rel="noopener">developer.tomtom.com</a> e crie a conta com seu e-mail pessoal. Não pede cartão.</li>
+        <li>Confirme o e-mail e entre.</li>
+        <li>No menu, abra <b>API &amp; SDK Keys</b>. Já existe uma chave pronta, a <b>My first API key</b>.</li>
+        <li>Copie a chave, volte aqui e cole.</li></ol></div>
+      <div class="box"><h2>${has ? 'Chave ativa' : 'Colar a chave'}</h2>${has ? '<p>O trânsito ao vivo está ligado.</p><button class="btn bad" id="kDel">Remover chave</button>' : '<form id="kf"><input id="k" type="password" autocomplete="off" placeholder="Sua chave"><button class="btn y">Testar e salvar</button></form>'}<p id="kmsg" class="mut" style="margin-top:10px">A chave fica só neste navegador.</p></div>`);
+    if (has) $('kDel').onclick = () => { store.del(TT); showTraffic(); pageTomTom(); };
+    else $('kf').onsubmit = async (e) => {
+      e.preventDefault();
+      const key = $('k').value.trim();
+      if (!key) return;
+      $('kmsg').textContent = 'Testando...';
+      try {
+        const f = await tomtomFlow(key, -23.5614, -46.6559);
+        store.set(TT, key); showTraffic(); pageTomTom();
+        $('kmsg').textContent = `Funcionou. Na Av. Paulista agora: ${f.currentKmh} km/h (livre seria ${f.freeFlowKmh}).`;
+      } catch (err) { $('kmsg').textContent = 'Não funcionou: ' + err.message + '. Chave nova pode levar alguns minutos para valer.'; }
+    };
+  }
+
+  /* ================= viagem ao vivo ================= */
+  let T = null; // viagem em andamento
+  let wakeLock = null;
+  async function keepAwake() { try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); if (!T) wakeLock?.release(); } catch { wakeLock = null; } }
+  document.addEventListener('visibilitychange', () => {
+    if (!T || T.source === 'sim') return;
+    if (document.visibilityState === 'visible') keepAwake();
+    else { saveDraft(); $('warn').textContent = 'Você saiu da tela: a contagem parou nesse intervalo.'; }
+  });
+
+  $('sniffBar').innerHTML = '<i></i>';
+
+  function beginTrip(t) {
+    T = { fixes: [], passenger: false, moved: false, v: 0, stoppedAt: null, looks: [], checks: [], raining: null, tally: null, tallyAt: 0, bearing: 0, street: '', streetAt: 0, mode: 'driver', now: () => Date.now(), ...t };
+    T.startedAt = T.now();
+    document.body.classList.add('live');
+    document.body.classList.toggle('sim', T.source === 'sim');
+    $('page').classList.remove('on');
+    $('warn').textContent = '';
+    setData('trail', fc()); setData('jam', fc());
+    drawRoute(T.route);
+    updateLive();
+  }
+
+  $('startBtn').onclick = () => startTrip();
+  // o aviso vem ANTES de qualquer consulta: sem o ok, nem o mapa é carregado
+  $('safetyOk').onclick = () => { store.set(SAFE, true); $('modal').classList.remove('on'); initMap(); };
+
+  const WHOS = [['driver', 'Dirigindo'], ['passenger', 'Carona'], ['bus', 'Ônibus']];
+  let who = 'driver'; // sempre volta para Dirigindo: é o modo que trava a tela
+
+  function startTrip() {
+    if (!('geolocation' in navigator)) return alert('Este navegador não tem GPS.');
+    if (!window.isSecureContext) return alert('O GPS só funciona com a página em HTTPS.');
+    beginTrip({ id: 'gps-' + Date.now().toString(36), source: 'gps', route, mode: who, passenger: who !== 'driver' });
+    T.watchId = navigator.geolocation.watchPosition(
+      (p) => { $('warn').textContent = ''; onFix({ t: p.timestamp || Date.now(), lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, speed: p.coords.speed }); },
+      (e) => { $('warn').textContent = e.code === 1 ? 'Localização negada. Libere nas configurações do navegador.' : 'GPS sem sinal...'; },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 },
     );
+    keepAwake();
+    T.timer = setInterval(updateLive, 2000);
   }
-  $('locBtn').onclick = () => map && locate();
+  const saveDraft = () => {
+    if (T?.source !== 'gps' || !T.moved) return;
+    const d = { id: T.id, source: 'gps', mode: T.mode, startedAt: T.startedAt, fixes: pack(T.fixes), route: T.route, checks: T.checks };
+    while (!store.set(DRAFT, d)) { // sem espaço: solta o trajeto da viagem mais antiga e tenta de novo
+      const all = loadTrips(), old = all.slice().reverse().find((t) => t.fixes);
+      if (!old) { $('warn').textContent = 'Sem espaço no navegador: não feche esta tela até o fim.'; return; }
+      delete old.fixes; delete old.route;
+      saveTrips(all);
+    }
+  };
 
-  function statusText(r) {
-    if (r.status === 'held') return 'em revisão';
-    if (r.status === 'pending') return 'aguardando mapa';
-    return 'ok';
+  function onFix(f) {
+    if (!T) return;
+    if (T.source === 'gps' && !T.passenger && T.fixes.length < 2 && (f.speed ?? 0) >= 4.2) {
+      endTrip();
+      return note('O carro já está andando. Pare num lugar seguro e toque em Iniciar viagem.');
+    }
+    f.lat = +f.lat.toFixed(5); f.lon = +f.lon.toFixed(5); f.acc = Math.round(f.acc ?? 0);
+    const last = T.fixes[T.fixes.length - 1];
+    if (last && f.t - last.t < 1900) return;
+    T.fixes.push(f);
+    // GPS sem velocidade: grava a estimada, senão o "tremor" parado vira movimento também no fechamento
+    if (typeof f.speed !== 'number' || f.speed < 0) { f.speed = null; f.speed = liveSpeed(); }
+    f.speed = +f.speed.toFixed(1);
+    if (T.fixes.length % 30 === 0) saveDraft();
+    follow(f);
+    updateLive();
   }
 
-  function routeSvg(fixes, episodes, w = 520, h = 220) {
+  /**
+   * Velocidade ao vivo (m/s): a do GPS; se ela não vem, compara a posição média da 1ª e da 2ª
+   * metade dos últimos 30 s (ponto a ponto, o tremor do GPS parado parece movimento).
+   */
+  function liveSpeed() {
+    const fx = T.fixes, last = fx[fx.length - 1];
+    if (!last) return 0;
+    if (typeof last.speed === 'number' && last.speed >= 0) return last.speed;
+    const win = [];
+    for (let i = fx.length - 1; i >= 0 && last.t - fx[i].t <= 30000; i--) win.unshift(fx[i]);
+    if (win.length < 4 || last.t - win[0].t < 10000) return T.v;
+    const mean = (l) => ({ t: l.reduce((s, f) => s + f.t, 0) / l.length, lat: l.reduce((s, f) => s + f.lat, 0) / l.length, lon: l.reduce((s, f) => s + f.lon, 0) / l.length });
+    const mid = win.length >> 1, p = mean(win.slice(0, mid)), q = mean(win.slice(mid)), d = haversineM(p, q);
+    return d <= Math.min(15, Math.max(8, (last.acc ?? 20) * 0.5)) ? 0 : d / ((q.t - p.t) / 1000);
+  }
+
+  function follow(f) {
+    // vira o mapa para a frente do carro; parado, mantém a direção
+    for (let i = T.fixes.length - 2; i >= 0 && T.fixes.length - i < 20; i--) {
+      const p = T.fixes[i];
+      if (haversineM(p, f) < 18) continue;
+      const k = Math.cos((f.lat * Math.PI) / 180);
+      T.bearing = (Math.atan2((f.lon - p.lon) * k, f.lat - p.lat) * 180) / Math.PI;
+      break;
+    }
+    const sim = T.source === 'sim';
+    const still = car.to && haversineM(car.to, f) < 2.5 && T.fixes.length > 2;
+    if (!still) setCar(f, T.bearing, sim ? 110 : T.fixes.length > 1 ? 1900 : 1);
+    if (!map || still) return;
+    plantTrees(f);
+    const step = Math.max(1, Math.floor(T.fixes.length / 600));
+    if (!sim || T.fixes.length % 4 === 0) setData('trail', T.fixes.length > 1 ? fc([lineF(T.fixes.filter((_, i) => i % step === 0 || i === T.fixes.length - 1))]) : fc());
+  }
+
+  const lookFor = (ep) => T.looks.filter((l) => l.t >= ep.startT && l.t <= ep.endT && l.ctx).pop() ?? null;
+  /** Lentidão de 1 min: confere no mapa do aparelho o que tem ali, e de novo a cada minuto. */
+  function investigate(ep) {
+    const trip = T, t = ep.endT;
+    if (trip.source === 'sim' || ep.durationS < DEFAULT_CONFIG.episode.minDurationS) return;
+    const inEp = (l) => l.t >= ep.startT && l.t <= ep.endT;
+    const tried = trip.looks.filter(inEp).pop();
+    if (!tried || (!tried.busy && t - tried.t > 60000)) {
+      const l = { t, ctx: null, busy: true };
+      trip.looks.push(l);
+      webRoad.lookup(ep.center.lat, ep.center.lon).then((c) => { l.ctx = c; }).catch(() => {}).finally(() => { l.busy = false; });
+      if (trip.raining === null) webWeather.isRaining(ep.center.lat, ep.center.lon, ep.startT).then((r) => { trip.raining = r; }).catch(() => {});
+    }
+    const key = ttKey();
+    if (key && ep.durationS >= 90 && !(trip.asked ??= []).some((a) => a >= ep.startT && a <= ep.endT)) {
+      trip.asked.push(t);
+      const f = trip.fixes[trip.fixes.length - 1];
+      tomtomFlow(key, f.lat, f.lon).then((r) => { const k = r.currentKmh / r.freeFlowKmh; trip.checks.push({ t, lat: 0, lon: 0, currentKmh: k < 0.5 ? 0 : k < 0.8 ? 0.6 : 1, freeFlowKmh: 1, source: 'confirmação' }); }).catch(() => {}); // guarda só a conclusão, nunca as velocidades
+    }
+  }
+
+  function updateLive() {
+    if (!T) return;
+    const n = T.fixes.length, now = T.now(), last = T.fixes[n - 1];
+    const v = (T.v = liveSpeed());
+    if (!T.moved && n && ((last.speed ?? 0) >= 4.2 || haversineM(T.fixes[0], last) > 150 + (last.acc ?? 0) + (T.fixes[0].acc ?? 0))) T.moved = true;
+    if (v < 0.8) T.stoppedAt ??= now; else T.stoppedAt = null;
+
+    // o placar muda no máximo a cada 10 s (distrai menos) ou quando o trânsito começa e acaba
+    const slow = v < DEFAULT_CONFIG.episode.slowKmh / 3.6, was = T.tally?.state ?? 'flow';
+    const every = T.source === 'sim' ? 250 : was === 'flow' && !slow ? 20000 : was === 'sniff' || (was === 'flow' && slow) || (was === 'count' && !slow) ? 1900 : 10000;
+    if (T.moved && performance.now() - T.tallyAt > every) {
+      T.tallyAt = performance.now();
+      T.tally = liveTally(T.fixes, { ctxFor: (ep) => T.simCtx ?? lookFor(ep)?.ctx ?? null, utcOffsetMin: OFFSET, mode: T.mode, raining: T.raining });
+      if (T.tally.current) investigate(T.tally.current);
+      const sig = T.tally.episodes.filter((e) => e.counts).map((e) => e.endT).join();
+      if (sig !== T.jamSig) { T.jamSig = sig; setData('jam', fc(T.tally.episodes.filter((e) => e.counts).map((e) => lineF(T.fixes.filter((f) => f.t >= e.startT && f.t <= e.endT))).filter((f) => f.geometry.coordinates.length > 1))); }
+    }
+    if (last && performance.now() - T.streetAt > (T.street ? 8000 : 3000) && (!T.street || !T.streetPos || haversineM(T.streetPos, last) > 30)) { T.streetAt = performance.now(); T.streetPos = last; T.street = streetName(last) || ''; }
+
+    const y = T.tally, st = !T.moved ? 'flow' : y?.state ?? 'flow', pts = y?.points ?? 0;
+    $('hud').className = `px ${st}${pts > 0 ? ' has' : ''}`;
+    $('state').textContent = !n ? 'Procurando GPS' : !T.moved ? 'Pronto' : { flow: 'Pista livre', sniff: 'Farejando', count: 'Caçando', skip: 'Não conta' }[st];
+    $('hudSub').textContent = !n ? 'Fique perto da janela ou a céu aberto.'
+      : !T.moved ? 'Pode sair. O contador acende sozinho no trânsito.'
+      : st === 'sniff' ? 'Ficou lento. É trânsito?'
+      : st === 'count' ? (y.slowS < 90 ? 'Começou a valer' : `Preso há ${dur(y.slowS)}`)
+      : st === 'skip' ? y.reason
+      : pts ? `${dur(y.countedS)} de trânsito até aqui` : 'Sem trânsito, sem pontos.';
+    $('score').textContent = pad(pts, 5);
+    $('clock').textContent = T.moved ? dur((now - T.startedAt) / 1000) : '';
+    if (st === 'sniff') $('sniffBar').firstChild.style.width = Math.min(100, (y.slowS / 60) * 100) + '%';
+    // multiplicador que já vale hoje (pico, chuva, ônibus). As regras definitivas ainda vão ser definidas.
+    const mult = st === 'count' ? computeMultipliers({ t: y.current.startT, utcOffsetMin: OFFSET, raining: T.raining, holidayEves: [], mode: T.mode }).combined : 1;
+    $('mult').textContent = 'x' + mult.toFixed(1);
+    $('mult').classList.toggle('on', mult > 1);
+    $('street').textContent = T.street;
+    $('footSub').textContent = T.source === 'sim' ? `Simulação 20x · ${hhmm(now)}` : T.route ? `Até ${T.route.dest.name}` : '';
+    document.body.classList.toggle('free', T.passenger);
+
+    const still = T.stoppedAt === null ? 0 : (now - T.stoppedAt) / 1000;
+    const there = T.route && last && haversineM(last, T.route.dest) < 200;
+    const canEnd = T.passenger || !T.moved || still >= 180 || (there && still >= 15);
+    $('endBtn').textContent = T.source === 'sim' ? 'Pular para o fim' : !T.moved ? 'Cancelar' : T.passenger ? 'Cheguei' : 'Estacionei';
+    $('endBtn').style.display = canEnd ? 'block' : 'none';
+    // P-03: estacionou fora da rua, ou 30 min parado = encerra sozinho
+    if (T.source === 'gps' && T.moved && still >= 180) {
+      if (still >= 1800) return endTrip();
+      if (!T.parkAsked) { T.parkAsked = true; const me = T; webRoad.lookup(last.lat, last.lon).then((c) => { if (T === me && c.verdict === 'off_road' && T.stoppedAt !== null) endTrip(); }).catch(() => {}); }
+    } else if (still === 0) T.parkAsked = false;
+  }
+
+  function note(text) {
+    const n = document.createElement('div');
+    n.className = 'px note'; n.textContent = text; n.setAttribute('role', 'status');
+    n.onclick = () => n.remove();
+    document.body.append(n);
+    setTimeout(() => n.remove(), 7000);
+  }
+  $('endBtn').onclick = () => {
+    if (!T) return;
+    if (T.source === 'sim') { let i = 0; while (T && !T.sim.done && i++ < 20000) simStep(true); }
+    endTrip();
+  };
+
+  function endTrip() {
+    if (!T) return;
+    const t = T;
+    if (t.watchId !== undefined) navigator.geolocation.clearWatch(t.watchId);
+    clearInterval(t.timer);
+    try { wakeLock?.release(); } catch {}
+    T = null;
+    who = 'driver';
+    document.body.classList.remove('live', 'sim', 'free');
+    map?.easeTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 }, pitch: 60, zoom: 16.4, duration: 0 });
+    setData('trail', fc()); setData('jam', fc());
+    if (!t.moved) { drawRoute(route); return renderHome(); } // nem andou: nada a analisar
+    route = null;
+    drawRoute(null);
+    finishTrip(t);
+  }
+
+  /** corta o tempo já estacionado: a viagem acaba quando o carro parou, não quando a pessoa tocou */
+  function trimTail(fx) {
+    const z = fx[fx.length - 1];
+    let i = fx.length - 1;
+    while (i > 0 && haversineM(fx[i - 1], z) <= 40) i--;
+    return z.t - fx[i].t > 60000 ? fx.slice(0, i + 2) : fx;
+  }
+
+  async function finishTrip(t) {
+    if (!t.fixes || t.fixes.length < 2) return goHome();
+    const trip = { id: t.id, source: t.source, mode: t.mode ?? 'driver', fixes: t.source === 'gps' ? trimTail(t.fixes) : t.fixes, route: t.route ?? null, checks: t.checks ?? [], title: t.title, createdAt: Date.now() };
+    if (t.source === 'sim') trip.sim = { ctx: 'avenida', rain: !!t.raining };
+    openPage('Fim da viagem', '<div class="box"><p id="st">Conferindo cada trecho no mapa...</p></div>');
+    await processAndShow(trip);
+  }
+
+  async function processAndShow(trip) {
+    let n = 0;
+    onLookup = () => { n++; if ($('st')) $('st').textContent = `Conferindo no mapa (${n})...`; };
+    try {
+      const deps = trip.source === 'sim' ? { road: S.fixedRoad(CTX[trip.sim.ctx]()), weather: S.weather(!!trip.sim.rain) } : { road: webRoad, weather: webWeather };
+      trip.result = await processTrip({ id: trip.id, fixes: trip.fixes, mode: trip.mode, utcOffsetMin: OFFSET, liveChecks: trip.checks ?? [] }, deps);
+    } finally { onLookup = null; }
+
+    for (const e of trip.result.episodes) e.liveCheck = null;
+    const r = trip.result, trips = loadTrips().filter((t) => t.id !== trip.id);
+    const pos = (f) => ({ lat: f.lat, lon: f.lon });
+    trip.ends = { a: pos(trip.fixes[0]), b: pos(trip.fixes[trip.fixes.length - 1]) };
+    const d = checkDetour(trip.route, trip.fixes, r.episodes, r.distanceM);
+    trip.settle = { detour: d.detour, reason: d.reason, arrived: d.arrived, points: Math.round(r.totals.points * (d.detour ? DETOUR_RULES.mult : 1)) };
+    const others = real(trips);
+    trip.escaped = trip.source !== 'sim' && isEscape(r, trip.ends, others.filter((t) => t.ends && t.result.status === 'ok' && t.result.startT < r.startT).map((t) => ({ ...t.ends, stuckMin: t.result.totals.countedMin })));
+
+    // medalhas: simulação mostra o que sairia, mas não guarda
+    const sim = trip.source === 'sim';
+    const before = sim ? {} : store.get(ACH, {});
+    const now = achievementLevels(achievementStats((sim ? [trip] : [trip, ...others]).map(achOf), OFFSET));
+    const got = ACHIEVEMENTS.filter((a) => now[a.id] > (before[a.id] ?? 0)).map((a) => ({ id: a.id, lv: now[a.id] }));
+    trip.unlocked = [...(trip.unlocked ?? []).filter((u) => !got.some((g) => g.id === u.id)), ...got];
+    if (!sim) store.set(ACH, Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, Math.max(before[a.id] ?? 0, now[a.id])])));
+
+    trips.unshift(trip);
+    trips.sort((a, b) => b.createdAt - a.createdAt);
+    saveTrips(trips.slice(0, 60));
+    if (store.get(DRAFT, null)?.id === trip.id) store.del(DRAFT); // só agora: se a aba fechar no meio, a viagem não se perde
+    showResult(trip.id);
+  }
+
+  function routeSvg(fixes, episodes, w = 520, h = 240) {
     if (!fixes || fixes.length < 2) return '';
-    const pad = 16;
+    const m = 20;
     let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
     for (const f of fixes) { a = Math.min(a, f.lat); b = Math.max(b, f.lat); c = Math.min(c, f.lon); d = Math.max(d, f.lon); }
-    const kx = Math.cos(((a + b) / 2) * Math.PI / 180);
-    const sx = Math.max((d - c) * kx, 1e-6), sy = Math.max(b - a, 1e-6);
-    const sc = Math.min((w - 2 * pad) / sx, (h - 2 * pad) / sy);
-    const ox = (w - sx * sc) / 2, oy = (h - sy * sc) / 2;
+    const kx = Math.cos((((a + b) / 2) * Math.PI) / 180), sx = Math.max((d - c) * kx, 1e-6), sy = Math.max(b - a, 1e-6);
+    const sc = Math.min((w - 2 * m) / sx, (h - 2 * m) / sy), ox = (w - sx * sc) / 2, oy = (h - sy * sc) / 2;
     const P = (f) => `${(ox + (f.lon - c) * kx * sc).toFixed(1)},${(oy + (b - f.lat) * sc).toFixed(1)}`;
     const step = Math.max(1, Math.floor(fixes.length / 500));
-    const pts = fixes.filter((_, i) => i % step === 0 || i === fixes.length - 1).map(P).join(' ');
-    const segs = episodes.filter((e) => e.classification.kind !== 'CURTO').map((e) => {
-      const s = fixes.filter((f) => f.t >= e.startT && f.t <= e.endT);
-      return s.length > 1 ? `<polyline points="${s.map(P).join(' ')}" stroke="${KIND[e.classification.kind][1]}" stroke-width="6" stroke-linecap="round" fill="none"/>` : '';
-    }).join('');
-    const [fx, fy] = P(fixes[0]).split(','), [lx, ly] = P(fixes[fixes.length - 1]).split(',');
-    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;border-radius:16px;background:var(--card2);margin-bottom:12px"><polyline points="${pts}" stroke="var(--lime)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85"/>${segs}<circle cx="${fx}" cy="${fy}" r="5" fill="var(--text)"/><circle cx="${lx}" cy="${ly}" r="6" fill="var(--orange)"/></svg>`;
+    const line = (l, col, w2) => (l.length > 1 ? `<polyline points="${l.map(P).join(' ')}" fill="none" stroke="${col}" stroke-width="${w2}" stroke-linecap="round" stroke-linejoin="round"/>` : '');
+    const [ax, ay] = P(fixes[0]).split(','), [zx, zy] = P(fixes[fixes.length - 1]).split(',');
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;display:block;background:var(--in);border-radius:16px;margin-bottom:12px">${line(fixes.filter((_, i) => i % step === 0 || i === fixes.length - 1), 'var(--green)', 6)}${episodes.filter((e) => e.classification.kind === 'TRANSITO').map((e) => line(fixes.filter((f) => f.t >= e.startT && f.t <= e.endT), 'var(--red)', 11)).join('')}<circle cx="${ax}" cy="${ay}" r="7" fill="var(--cream)"/><circle cx="${zx}" cy="${zy}" r="8" fill="var(--orange)"/></svg>`;
   }
 
   function showResult(id) {
-    const trips = loadTrips();
-    const trip = trips.find((t) => t.id === id);
-    if (!trip) return show('home');
-    const r = trip.result;
-    const aw = awardedMap(trips);
-    const awarded = trip.source === 'sim' ? r.totals.points : aw.get(trip.id) ?? 0;
-    const total = ptsOf(trip);
-    const st = trip.settle;
+    const trips = loadTrips(), trip = opened(trips.find((t) => t.id === id));
+    if (!trip) return goHome();
+    const r = trip.result, st = trip.settle, sim = trip.source === 'sim', total = ptsOf(trip);
+    const awarded = sim ? total : awardedMap(trips).get(id) ?? 0;
     const shown = r.episodes.filter((e) => e.classification.kind !== 'CURTO');
-    const curtos = r.episodes.length - shown.length;
+    const why = awarded === total ? '' : r.status === 'held' ? `${total} pontos retidos para revisão.` : r.status === 'pending' ? 'O mapa não respondeu em algum trecho. Tente reprocessar mais tarde.' : `Deu ${total}, mas o limite do dia é ${DEFAULT_CONFIG.scoring.dailyCap}.`;
+    const lost = st?.arrived && trip.route ? r.durationS - trip.route.durationS : 0;
 
     const eps = shown.map((e) => {
-      const [label, color] = KIND[e.classification.kind];
-      const m = e.multipliers;
-      const ctx = e.context && e.context.status === 'ok' ? e.context : null;
-      const pills = [
-        `<span class="pill">${esc(e.roadState)}</span>`,
-        e.stopGoCount ? `<span class="pill">anda-e-para ×${e.stopGoCount}</span>` : '',
-        m.peak > 1 ? '<span class="pill" style="color:var(--orange)">pico ×1,2</span>' : '',
-        m.rain > 1 ? '<span class="pill" style="color:var(--cyan)">chuva ×1,3</span>' : '',
-        m.bus > 1 ? '<span class="pill" style="color:var(--orange)">ônibus ×1,2</span>' : '',
-        e.bonus ? `<span class="pill" style="color:var(--lime)">parado total +${e.bonus}</span>` : '',
-        ctx && ctx.roadName ? `<span class="pill">${esc(ctx.roadName)}</span>` : '',
-        ctx && ctx.nearTrafficSignal ? `<span class="pill">semáforo ${Math.round(ctx.trafficSignalM)} m</span>` : '',
-      ].join('');
-      return `<div class="ep"><div class="dot" style="background:${color}"></div><div style="flex:1"><div class="head"><b>${label} · ${dur(e.durationS)}</b>${e.points ? `<b style="color:var(--orange)">+${e.points}</b>` : ''}</div><p>${hhmm(e.startT)} · ${esc(e.classification.reason)} (${e.classification.criterion})</p>${pills}</div></div>`;
+      const [label, color] = KIND[e.classification.kind], m = e.multipliers, x = [];
+      if (e.points) { if (m.peak > 1) x.push('pico ×1,2'); if (m.rain > 1) x.push('chuva ×1,3'); if (m.bus > 1) x.push('ônibus ×1,2'); if (e.bonus) x.push('parado total +' + e.bonus); }
+      return `<div class="it" style="cursor:default"><div class="dot" style="background:${color}"></div><div class="t"><b>${label} · ${dur(e.durationS)}</b><span>${trip.old ? '' : hhmm(e.startT) + ' · '}${esc(e.classification.reason)}${x.length ? '<br>' + x.join(' · ') : ''}</span></div>${e.points ? `<div class="p">${e.points}</div>` : ''}</div>`;
     }).join('');
 
-    const flags = [...r.fraud.flags.map((f) => `${f.severity === 'suspect' ? '⚠️' : 'ℹ️'} ${esc(f.detail)} (${f.criterion})`), ...r.notes.map((n) => '• ' + esc(n))];
-
-    $('result').innerHTML = `
-      <div class="card glow">
-        <div class="eyebrow">${trip.source === 'sim' ? 'Simulação · ' + esc(trip.title) : ddmm(r.startT) + ' · ' + hhmm(r.startT) + '–' + hhmm(r.endT)}</div>
-        <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="big" style="color:var(--orange)">+${num(awarded)}</span><span class="muted">pontos</span></div>
-        ${awarded !== total ? `<p>${r.status === 'held' ? total + ' calculados, retidos para revisão' : r.status === 'pending' ? 'parte da viagem aguardando o mapa' : total + ' calculados; teto diário de 600 aplicado'}</p>` : ''}
-        <div class="row" style="margin-top:12px">
-          <div class="stat"><b style="color:var(--red)">${dur(r.totals.countedMin * 60)}</b><span>preso</span></div>
-          <div class="stat"><b>${dur(r.durationS)}</b><span>viagem</span></div>
-          <div class="stat"><b>${km(r.distanceM)}</b><span>distância</span></div>
-          <div class="stat"><b>${Math.round(r.totals.sufferingIndex * 100)}%</b><span>sofrimento</span></div>
-        </div>
-      </div>
-      ${st && (st.quest || st.detour) ? `<div class="card">${st.quest ? `<div class="eyebrow" style="color:${st.quest.done ? 'var(--lime)' : 'var(--muted)'}">${st.quest.done ? 'Missão cumprida' : 'Missão não cumprida'}</div><h2>${questName(st.quest.id)}${st.bonus ? ` <span style="color:var(--lime)">+${st.bonus}</span>` : ''}</h2><p>${esc(st.quest.reason)}</p>` : ''}${st.detour ? `<p style="margin-top:8px;color:var(--sand)">Desvio ${st.detour === 'declarado' ? 'avisado por você' : 'detectado: caminho mais longo e com mais trânsito que o seu normal'}. (${r.totals.points}${st.bonus ? ' + ' + st.bonus : ''}) × 0,5 = ${st.points}</p>` : ''}</div>` : ''}
+    const notes = [...r.fraud.flags.map((f) => f.detail), ...r.notes].map((n) => `<p>${esc(n)}</p>`).join('');
+    openPage(sim ? 'Fim da simulação' : 'Fim da viagem', `
+      <div class="box"><div class="pts">${pad(awarded, 5)}</div>${why ? `<p style="margin-top:10px">${why}</p>` : ''}
+        ${st?.detour ? `<p style="margin-top:10px;color:var(--yellow)">Desvio de propósito: ${r.totals.points} × 0,5. Você ${esc(st.reason)}.</p>` : ''}
+        <div class="stats"><div><b style="color:var(--red)">${dur(r.totals.countedMin * 60)}</b><span>preso</span></div><div><b>${dur(r.durationS)}</b><span>de viagem</span></div><div><b>${km(r.distanceM)}</b><span>rodados</span></div><div><b>${Math.round(r.totals.sufferingIndex * 100)}%</b><span>do tempo no trânsito</span></div></div></div>
+      ${lost > 60 ? `<div class="box"><p>Livre, daria ${dur(trip.route.durationS)}. Você levou ${dur(r.durationS)}.</p><h2 style="margin:0">O caminho te roubou ${dur(lost)}</h2></div>` : ''}
+      ${trip.unlocked?.length ? `<div class="box"><h2 style="color:var(--yellow)">${sim ? 'Sairia medalha' : 'Medalha nova'}</h2>${trip.unlocked.map((u) => { const a = ACHIEVEMENTS.find((x) => x.id === u.id); return `<div class="ach">${achIcon(u.id, u.lv)}<div><b>${a.name} · ${MEDAL[u.lv][0]}</b><div class="mut">${a.desc}, ${qty(a.steps[u.lv - 1], a.unit)}</div></div></div>`; }).join('')}</div>` : ''}
       ${routeSvg(trip.fixes, r.episodes)}
-      <div class="card"><div class="eyebrow m">Como você estava?</div><div class="seg" id="modeSeg">${MODES.map(([v, l]) => `<button data-m="${v}" class="${trip.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div><div class="status" id="resStatus"></div></div>
-      ${flags.length ? `<div class="card"><div class="eyebrow ${r.fraud.suspect ? '' : 'm'}">Observações</div>${flags.map((f) => `<p style="margin-top:8px">${f}</p>`).join('')}</div>` : ''}
-      <div class="card"><div class="eyebrow m">O que o caçador viu (${shown.length})</div>${eps || '<p style="margin-top:8px">Nenhuma lentidão relevante. Trânsito livre!</p>'}${curtos ? `<p style="margin-top:10px;font-size:12px">+ ${curtos} parada(s) curta(s) de menos de 1 min, ignoradas</p>` : ''}</div>
-      ${trip.source !== 'sim' ? '<button class="btn" id="reBtn">Reprocessar (consulta o mapa de novo)</button><button class="btn" id="gpxOut">Baixar GPX</button>' : ''}
-      <button class="btn danger" id="delBtn">Apagar</button>`;
+      <div class="box"><h2>Trechos lentos</h2>${eps || '<p>Nenhum. Pista livre o caminho todo.</p>'}</div>
+      ${notes ? `<div class="box"><h2>Observações</h2>${notes}</div>` : ''}
+      ${trip.fixes ? `<div class="box"><h2>Como você estava?</h2><div class="seg" id="modeSeg">${MODES.map(([v, l]) => `<button data-m="${v}" class="${trip.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div><p id="st" class="mut"></p></div>` : ''}
+      ${!sim && trip.fixes ? '<div class="row"><button class="btn" id="reBtn">Reprocessar</button><button class="btn" id="gpxOut">Baixar GPX</button></div>' : ''}
+      <button class="btn bad" id="delBtn">Apagar viagem</button>`);
 
-    for (const b of document.querySelectorAll('#modeSeg button')) {
-      b.onclick = async () => {
-        if (!trip.fixes) return alert('O trajeto desta caçada já foi apagado (30 dias).');
-        trip.mode = b.dataset.m;
-        await processAndShow(trip, $('resStatus'));
-      };
-    }
-    if ($('reBtn')) $('reBtn').onclick = async () => {
-      if (!trip.fixes) return alert('O trajeto desta caçada já foi apagado (30 dias).');
-      for (const e of r.episodes) if (e.context?.status === 'ok') store.del('th:osm:' + geohash(e.center.lat, e.center.lon, 8));
-      await processAndShow(trip, $('resStatus'));
-    };
+    for (const b of document.querySelectorAll('#modeSeg button')) b.onclick = () => { trip.mode = b.dataset.m; processAndShow(trip); };
+    if ($('reBtn')) $('reBtn').onclick = () => { $('st').textContent = 'Conferindo no mapa...'; processAndShow(trip); };
     if ($('gpxOut')) $('gpxOut').onclick = () => downloadGpx(trip);
-    $('delBtn').onclick = () => {
-      if (!confirm('Apagar esta caçada?')) return;
-      saveTrips(loadTrips().filter((t) => t.id !== trip.id));
-      show('home');
-    };
-    show('result');
+    $('delBtn').onclick = () => { if (confirm('Apagar esta viagem?')) { saveTrips(loadTrips().filter((t) => t.id !== id)); for (const k of Object.keys(localStorage)) if (k.startsWith('th:wx:')) localStorage.removeItem(k); goHome(); } };
   }
 
   function downloadGpx(trip) {
-    if (!trip.fixes) return alert('O trajeto desta caçada já foi apagado (30 dias).');
     const pts = trip.fixes.map((f) => `<trkpt lat="${f.lat}" lon="${f.lon}"><time>${new Date(f.t).toISOString()}</time>${f.speed != null ? `<speed>${f.speed}</speed>` : ''}</trkpt>`).join('\n');
-    const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Traffic Hunter web"><trk><name>${trip.id}</name><trkseg>\n${pts}\n</trkseg></trk></gpx>`;
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
+    a.href = URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Traffic Hunter web"><trk><name>${trip.id}</name><trkseg>\n${pts}\n</trkseg></trk></gpx>`], { type: 'application/gpx+xml' }));
     a.download = `traffic-hunter-${trip.id}.gpx`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
 
-  /* ================= simulador ================= */
-  function renderSim() {
-    $('presetList').innerHTML = PRESETS.map((p) => `<div class="preset" data-p="${p.id}"><div><b>${p.name}</b><span>${p.desc} · ${p.hour}</span></div><div class="go">›</div></div>`).join('');
-    for (const el of document.querySelectorAll('.preset')) el.onclick = () => runPreset(PRESETS.find((p) => p.id === el.dataset.p));
-    if (!$('segRows').children.length) {
-      addSegRow('drive', 40, 120);
-      addSegRow('stopgo', 10, 300);
-      addSegRow('drive', 40, 120);
-    }
-  }
-  function addSegRow(kind = 'drive', kmh = 40, s = 120) {
-    const row = document.createElement('div');
-    row.className = 'segrow';
-    row.innerHTML = `<select><option value="drive">Andando</option><option value="crawl">Devagar</option><option value="stopgo">Anda e para</option><option value="stop">Parado</option></select><input type="number" min="0" max="120" value="${kmh}" title="km/h"><input type="number" min="5" max="7200" step="5" value="${s}" title="segundos"><button class="x" title="remover">×</button>`;
-    row.querySelector('select').value = kind;
-    row.querySelector('.x').onclick = () => row.remove();
-    $('segRows').appendChild(row);
-  }
-  $('addSeg').onclick = () => addSegRow('stop', 0, 60);
-  $('segRows').insertAdjacentHTML('beforebegin', '<div class="segrow muted" style="font-size:11px"><span>trecho</span><span>km/h</span><span>segundos</span><span></span></div>');
-
-  async function runSim({ title, segs, ctx, hour, rain = false, mode = 'driver' }) {
-    const fixes = S.synthTrip(segsToSynth(segs), { start: simStart(hour) });
-    const trip = { id: 'sim-' + Date.now().toString(36), source: 'sim', title, mode, fixes, createdAt: Date.now(), sim: { ctx, rain } };
-    await processAndShow(trip);
-  }
-  const runPreset = (p) => runSim({ title: p.name, segs: p.segs, ctx: p.ctx, hour: p.hour });
-  $('runCustom').onclick = () => {
-    const segs = [...$('segRows').children].map((r) => {
-      const [sel, k, s] = r.querySelectorAll('select,input');
-      return [sel.value, Number(k.value) || 0, Math.max(5, Number(s.value) || 60)];
-    });
-    if (!segs.length) return alert('Adicione pelo menos um trecho.');
-    runSim({ title: 'Cenário próprio', segs, ctx: $('ctxSel').value, hour: $('hourSel').value, rain: $('rainSel').value === '1', mode: $('modeSel').value });
-  };
-  $('simBtn').onclick = () => { renderSim(); show('sim'); };
-
-  /* ================= GPX ================= */
-  $('gpxBtn').onclick = () => $('gpxFile').click();
   $('gpxFile').onchange = async (ev) => {
     const file = ev.target.files[0];
     ev.target.value = '';
     if (!file) return;
     const xml = new DOMParser().parseFromString(await file.text(), 'application/xml');
     const fixes = [...xml.getElementsByTagName('trkpt')].map((p) => {
-      const t = Date.parse(p.getElementsByTagName('time')[0]?.textContent ?? '');
       const sp = p.getElementsByTagName('speed')[0]?.textContent;
-      return { t, lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')), speed: sp != null ? Number(sp) : null };
+      return { t: Date.parse(p.getElementsByTagName('time')[0]?.textContent ?? ''), lat: Number(p.getAttribute('lat')), lon: Number(p.getAttribute('lon')), speed: sp != null ? Number(sp) : null };
     }).filter((f) => Number.isFinite(f.t));
     if (fixes.length < 2) return alert('Não achei pontos com horário nesse GPX.');
-    const trip = { id: 'gpx-' + Date.now().toString(36), source: 'gpx', title: file.name.replace(/\.gpx$/i, ''), mode: 'driver', fixes, createdAt: Date.now() };
-    show('result');
-    $('result').innerHTML = '<div class="card"><h2>Analisando o GPX…</h2><div class="status" id="gpxStatus"><span class="spinner"></span>lendo ' + fixes.length + ' pontos</div></div>';
-    await processAndShow(trip, $('gpxStatus'));
+    finishTrip({ id: 'gpx-' + Date.now().toString(36), source: 'gpx', title: file.name.replace(/\.gpx$/i, ''), fixes });
   };
 
-  /* ================= caçada ao vivo (GPS do celular) ================= */
-  let hunt = null;
-  let wakeLock = null;
-
-  async function keepAwake() {
-    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch { wakeLock = null; }
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (!hunt) return;
-    if (document.visibilityState === 'visible') keepAwake();
-    else $('liveWarn').textContent = 'A tela saiu do app: nesta versão web a contagem pausa. Volte para cá.';
-  });
-
-  /**
-   * Velocidade ao vivo (m/s). Usa a do GPS; quando ela não vem, compara a posição média da
-   * 1ª e da 2ª metade dos últimos 30 s. Ponto a ponto não serve: parado, o GPS "treme" vários
-   * metros e parecia movimento (o botão Encerrar nunca aparecia com o celular parado).
-   */
-  function liveSpeed() {
-    const fx = hunt.fixes;
-    const last = fx[fx.length - 1];
-    if (!last) return 0;
-    if (typeof last.speed === 'number' && last.speed >= 0) return last.speed;
-    const win = fx.filter((f) => last.t - f.t <= 30000);
-    if (win.length < 4 || last.t - win[0].t < 10000) return hunt.v;
-    const mean = (l) => ({ t: l.reduce((s, f) => s + f.t, 0) / l.length, lat: l.reduce((s, f) => s + f.lat, 0) / l.length, lon: l.reduce((s, f) => s + f.lon, 0) / l.length });
-    const mid = win.length >> 1;
-    const p = mean(win.slice(0, mid)), q = mean(win.slice(mid));
-    const d = haversineM(p, q);
-    const noise = Math.min(15, Math.max(8, (last.acc ?? 20) * 0.5));
-    return d <= noise ? 0 : d / ((q.t - p.t) / 1000);
+  /* ================= simulação de viagem ================= */
+  const EXAMPLE = { a: { name: 'Av. Paulista', lat: -23.5614, lon: -46.6559 }, b: { name: 'Largo da Batata', lat: -23.5667, lon: -46.6938 } };
+  function weekday18h() {
+    const d = new Date();
+    do d.setDate(d.getDate() - 1); while (d.getDay() === 0 || d.getDay() === 6);
+    d.setHours(18, 0, 0, 0);
+    return d.getTime();
   }
 
-  function updateLive() {
-    const n = hunt.fixes.length;
-    const now = Date.now();
-    const last = hunt.fixes[n - 1];
-    const v = (hunt.v = liveSpeed());
-    // só vira "viagem" quando o carro anda de verdade; antes disso dá pra cancelar à vontade
-    if (!hunt.moved && n && ((last.speed ?? 0) >= 4.2 || haversineM(hunt.fixes[0], last) > 150 + (last.acc ?? 0) + (hunt.fixes[0].acc ?? 0))) hunt.moved = true;
-    if (v < 0.8) hunt.stoppedAt ??= now; else hunt.stoppedAt = null;
-    if (hunt.moved && v < DEFAULT_CONFIG.episode.slowKmh / 3.6) hunt.slowAt ??= now; else hunt.slowAt = null;
-
-    const canEnd = hunt.passenger || !hunt.moved || (hunt.stoppedAt !== null && now - hunt.stoppedAt >= 10000);
-    $('endBtn').textContent = hunt.moved ? 'Encerrar caçada' : 'Cancelar';
-    $('endBtn').style.display = canEnd ? 'block' : 'none';
-    $('passBtn').style.display = canEnd ? 'none' : 'inline-block';
-
-    const slowS = hunt.slowAt === null ? 0 : (now - hunt.slowAt) / 1000;
-    const [title, text] = !n
-      ? ['Procurando o GPS…', 'Fique perto de uma janela ou a céu aberto.']
-      : !hunt.moved
-        ? ['Pronto pra caçar', 'O GPS está funcionando. A caçada começa quando o carro andar.']
-        : slowS >= DEFAULT_CONFIG.episode.minDurationS
-          ? ['Trecho lento', `Há ${dur(slowS)}. No fim eu confiro no mapa se foi trânsito.`]
-          : ['Fluindo', 'De olho no próximo trecho lento.'];
-    $('liveTitle').textContent = title;
-    $('liveText').textContent = text;
-    $('liveInfo').innerHTML = hunt.passenger
-      ? `<div class="stat"><b>${Math.round(v * 3.6)} km/h</b><span>${dur((now - hunt.startedAt) / 1000)} de caçada · GPS ±${Math.round(last?.acc ?? 0)} m</span></div>`
-      : '';
+  function pageSim() {
+    openPage('Simular viagem', `<div class="box"><p>O carrinho faz a rota de verdade, 20x mais rápido, saindo às 18h. O trânsito é inventado: um aparece sozinho, e você pode soltar outros.</p>
+      <form id="sf"><label for="sa">De</label><input id="sa" value="${EXAMPLE.a.name}" autocomplete="off"><label for="sb">Para</label><input id="sb" value="${EXAMPLE.b.name}" autocomplete="off"><button class="btn go">Dar a partida</button></form><p id="smsg" class="mut" style="margin-top:10px"></p></div>`);
+    $('sf').onsubmit = async (e) => {
+      e.preventDefault();
+      const find = async (v, ex) => {
+        if (v.trim() === ex.name) return ex;
+        const r = (await searchPlace(v.trim(), lastPos))[0];
+        if (!r) throw new Error('não achei "' + v.trim() + '"');
+        return r;
+      };
+      $('smsg').textContent = 'Traçando a rota...';
+      try {
+        const a = await find($('sa').value, EXAMPLE.a), b = await find($('sb').value, EXAMPLE.b);
+        const rt = await fetchRoute(a, b);
+        if (rt.distanceM > 80000) throw new Error('escolha uma rota de até 80 km');
+        if (rt.distanceM < 800) throw new Error('escolha uma rota maior');
+        startSim(rt, `${a.name} até ${b.name}`);
+      } catch (err) { $('smsg').textContent = 'Não deu: ' + (err.name === 'TimeoutError' ? 'o serviço demorou demais' : err.message) + '.'; }
+    };
   }
-  $('startBtn').onclick = () => {
-    if (!store.get(SAFE, false)) { $('safety').classList.add('on'); return; }
-    startHunt();
+
+  function startSim(rt, title) {
+    const cum = [0];
+    for (let i = 1; i < rt.line.length; i++) cum.push(cum[i - 1] + haversineM(rt.line[i - 1], rt.line[i]));
+    const sim = { t: weekday18h(), line: rt.line, cum, total: cum[cum.length - 1], pos: 0, seg: 0, base: Math.min(20, Math.max(8, rt.distanceM / rt.durationS)), jam: 0, jamT: 0, light: 0, lightDone: false, autoDone: false, end: 0, done: false };
+    beginTrip({ id: 'sim-' + Date.now().toString(36), source: 'sim', title, route: rt, passenger: true, raining: false, sim, simCtx: CTX.avenida(), now: () => sim.t });
+    $('rainBtn').textContent = 'Chuva: não';
+    T.timer = setInterval(() => simStep(false), 100);
+  }
+  function simStep(silent) {
+    const s = T?.sim;
+    if (!s || s.done) return;
+    const at = s.pos / s.total;
+    if (!s.lightDone && at > 0.12) { s.lightDone = true; s.light = 40; }
+    if (!s.autoDone && at > 0.35) { s.autoDone = true; s.jam += 660; }
+    let v = s.base;
+    if (s.light > 0) { s.light -= 2; v = 0; }
+    else if (s.jam > 0) { s.jam -= 2; s.jamT += 2; v = s.jamT % 24 < 16 ? 0 : 2; }
+    if (s.pos >= s.total) { v = 0; s.end += 2; if (s.end > 12) s.done = true; }
+    s.pos = Math.min(s.total, s.pos + v * 2);
+    s.t += 2000;
+    while (s.seg < s.cum.length - 2 && s.cum[s.seg + 1] < s.pos) s.seg++;
+    const a = s.line[s.seg], b = s.line[s.seg + 1], k = Math.min(1, (s.pos - s.cum[s.seg]) / Math.max(0.01, s.cum[s.seg + 1] - s.cum[s.seg]));
+    const f = { t: s.t, lat: a.lat + (b.lat - a.lat) * k, lon: a.lon + (b.lon - a.lon) * k, acc: 5, speed: v };
+    if (silent) { T.fixes.push(f); if (v > 4.2) T.moved = true; }
+    else { onFix(f); if (s.done) endTrip(); }
+  }
+  $('jamBtn').onclick = () => { if (T?.sim) T.sim.jam += 300; };
+  $('rainBtn').onclick = () => { if (!T?.sim) return; T.raining = !T.raining; $('rainBtn').textContent = 'Chuva: ' + (T.raining ? 'sim' : 'não'); };
+
+  /* ================= laboratório (cenários do motor) ================= */
+  const CTX = {
+    avenida: () => S.publicRoad({ name: 'via simulada' }),
+    residencial: () => S.publicRoad({ name: 'rua simulada', roadClass: 'residential' }),
+    semaforo: () => S.publicRoad({ name: 'via simulada', signal: true }),
+    pedagio: () => S.publicRoad({ name: 'rodovia simulada', roadClass: 'motorway', tollM: 30 }),
+    portaria: () => S.publicRoad({ name: 'rua do condomínio', gateM: 8 }),
+    estacionamento: () => S.parking(),
+    drive: () => S.driveThru(),
+    trem: () => ({ ...S.publicRoad(), verdict: 'off_road', offRoadReason: 'ferrovia', roadClass: null, roadName: null, railwayM: 3 }),
   };
-  $('safetyOk').onclick = () => { store.set(SAFE, true); $('safety').classList.remove('on'); startHunt(); };
-
-  function startHunt() {
-    if (!('geolocation' in navigator)) return alert('Este navegador não tem GPS.');
-    if (!window.isSecureContext) return alert('O GPS só funciona com a página em HTTPS.');
-    hunt = { id: 'gps-' + Date.now().toString(36), startedAt: Date.now(), fixes: [], passenger: false, moved: false, v: 0, stoppedAt: null, slowAt: null, quest: store.get(QUEST, null) };
-    $('liveWarn').textContent = '';
-    hunt.watchId = navigator.geolocation.watchPosition(
-      (p) => {
-        const f = { t: p.timestamp || Date.now(), lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, speed: p.coords.speed };
-        const last = hunt.fixes[hunt.fixes.length - 1];
-        if (last && f.t - last.t < 2000) return; // 1 ponto a cada ~2 s basta
-        hunt.fixes.push(f);
-        if (hunt.fixes.length % 10 === 0) store.set(DRAFT, { id: hunt.id, startedAt: hunt.startedAt, fixes: hunt.fixes, quest: hunt.quest });
-        $('liveWarn').textContent = '';
-        updateLive();
-      },
-      (err) => {
-        $('liveWarn').textContent = err.code === 1 ? 'Permissão de localização negada. Libere nas configurações do navegador.' : 'GPS sem sinal (' + err.message + ')…';
-      },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 },
-    );
-    keepAwake();
-    $('live').classList.add('on');
-    updateLive();
-    hunt.timer = setInterval(updateLive, 2000);
+  const PRESETS = [
+    { id: 'jam', name: 'Engarrafamento de 12 min', segs: [['drive', 40, 120], ['crawl', 4, 720], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
+    { id: 'stopgo', name: 'Anda e para, 10 min', segs: [['drive', 40, 120], ['stopgo', 10, 610], ['drive', 40, 120]], ctx: 'avenida', hour: '08:00' },
+    { id: 'lights', name: '3 semáforos', segs: [['drive', 40, 120], ['stop', 0, 45], ['drive', 40, 120], ['stop', 0, 50], ['drive', 40, 120], ['stop', 0, 80], ['drive', 40, 120]], ctx: 'semaforo', hour: '14:00' },
+    { id: 'drop', name: 'Deixar alguém, 3 min', segs: [['drive', 40, 120], ['stop', 0, 180], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
+    { id: 'park', name: 'Procurar vaga na chegada', segs: [['drive', 40, 300], ['crawl', 5, 150]], ctx: 'residencial', hour: '14:00' },
+    { id: 'toll', name: 'Fila curta de pedágio', segs: [['drive', 60, 120], ['stopgo', 6, 120], ['drive', 60, 120]], ctx: 'pedagio', hour: '14:00' },
+    { id: 'mall', name: 'Estacionamento do shopping', segs: [['drive', 30, 120], ['stop', 0, 300], ['drive', 30, 120]], ctx: 'estacionamento', hour: '14:00' },
+    { id: 'closed', name: 'Via interditada, 20 min no pico', segs: [['drive', 40, 120], ['stop', 0, 1200], ['drive', 40, 120]], ctx: 'avenida', hour: '18:00' },
+    { id: 'pause', name: 'Parado 25 min fora do pico', segs: [['drive', 30, 60], ['stop', 0, 1500], ['drive', 30, 60]], ctx: 'avenida', hour: '14:00' },
+  ];
+  const toSynth = (segs) => segs.map(([kind, kmh, s]) => (kind === 'stopgo' ? { kind, s, stopS: 20, goS: 10, goKmh: kmh || 10 } : kind === 'stop' ? { kind, s } : { kind, kmh, s }));
+  function runLab({ title, segs, ctx, hour, rain = false, mode = 'driver' }) {
+    const d = new Date(weekday18h());
+    const [h, m] = hour.split(':').map(Number);
+    d.setHours(h, m, 0, 0);
+    return processAndShow({ id: 'sim-' + Date.now().toString(36), source: 'sim', title, mode, fixes: S.synthTrip(toSynth(segs), { start: d.toISOString() }), createdAt: Date.now(), sim: { ctx, rain } });
+  }
+  function pageLab() {
+    openPage('Laboratório', `<div class="box"><h2>Cenários prontos</h2>${PRESETS.map((p) => `<button class="it preset" data-p="${p.id}"><div class="t"><b>${p.name}</b></div><div class="p">&gt;</div></button>`).join('')}</div>
+      <div class="box"><h2>Monte o seu</h2><div class="segrow mut"><span>trecho</span><span>km/h</span><span>seg</span><span></span></div><div id="segRows"></div><button class="btn" id="addSeg">+ Trecho</button>
+      <label>O que o mapa mostra ali</label><select id="ctxSel"><option value="avenida">Avenida</option><option value="residencial">Rua residencial</option><option value="semaforo">Semáforo a 20 m</option><option value="pedagio">Pedágio a 30 m</option><option value="portaria">Portão a 8 m</option><option value="estacionamento">Estacionamento</option><option value="drive">Drive-thru</option><option value="trem">Trilho de trem</option></select>
+      <div class="row"><div><label>Horário</label><select id="hourSel"><option>08:00</option><option selected>14:00</option><option>18:00</option></select></div><div><label>Chuva</label><select id="rainSel"><option value="0">Não</option><option value="1">Sim</option></select></div></div>
+      <button class="btn y" id="runCustom">Rodar</button></div>`);
+    for (const el of document.querySelectorAll('.preset')) el.onclick = () => { const p = PRESETS.find((x) => x.id === el.dataset.p); runLab({ ...p, title: p.name }); };
+    const add = (kind, kmh, s) => {
+      const row = document.createElement('div');
+      row.className = 'segrow';
+      row.innerHTML = `<select><option value="drive">Andando</option><option value="crawl">Devagar</option><option value="stopgo">Anda e para</option><option value="stop">Parado</option></select><input type="number" min="0" max="120" value="${kmh}" aria-label="km/h"><input type="number" min="5" max="7200" step="5" value="${s}" aria-label="segundos"><button class="x" aria-label="remover">×</button>`;
+      row.querySelector('select').value = kind;
+      row.querySelector('.x').onclick = () => row.remove();
+      $('segRows').appendChild(row);
+    };
+    add('drive', 40, 120); add('stopgo', 10, 300); add('drive', 40, 120);
+    $('addSeg').onclick = () => add('stop', 0, 60);
+    $('runCustom').onclick = () => {
+      const segs = [...$('segRows').children].map((r) => { const [sel, k, s] = r.querySelectorAll('select,input'); return [sel.value, Number(k.value) || 0, Math.max(5, Number(s.value) || 60)]; });
+      if (segs.length) runLab({ title: 'Cenário próprio', segs, ctx: $('ctxSel').value, hour: $('hourSel').value, rain: $('rainSel').value === '1' });
+    };
   }
 
-  $('passBtn').onclick = () => {
-    if (confirm('Você é passageiro?\n\nSó libere a tela se NÃO estiver dirigindo.')) { hunt.passenger = true; updateLive(); }
-  };
-
-  $('endBtn').onclick = () => {
-    if (!hunt) return;
-    navigator.geolocation.clearWatch(hunt.watchId);
-    clearInterval(hunt.timer);
-    try { wakeLock && wakeLock.release(); } catch {}
-    const h = hunt;
-    hunt = null;
-    $('live').classList.remove('on');
-    if (!h.moved) { store.del(DRAFT); return show('home'); } // o carro nem andou: nada a analisar
-    finishHunt(h);
-  };
-
-  async function finishHunt(h) {
-    store.del(DRAFT);
-    if (!h.fixes || h.fixes.length < 2) { alert('Poucos pontos de GPS para avaliar.'); return show('home'); }
-    const trip = { id: h.id, source: 'gps', mode: 'driver', fixes: h.fixes, createdAt: Date.now(), quest: h.quest ?? null };
-    store.del(QUEST); // cada missão vale para uma viagem
-    show('result');
-    $('result').innerHTML = '<div class="card"><h2>Caçada encerrada</h2><div class="status" id="endStatus"><span class="spinner"></span>analisando ' + h.fixes.length + ' pontos…</div></div>';
-    await processAndShow(trip, $('endStatus'));
-  }
-
-  /* ================= geral ================= */
-  $('wipeBtn').onclick = () => {
-    if (!confirm('Apagar todas as caçadas, trajetos e cache deste navegador? Não dá para desfazer.')) return;
-    for (const k of Object.keys(localStorage)) if (k.startsWith('th:')) localStorage.removeItem(k);
-    renderHome();
-  };
+  $('simBtn').onclick = pageSim;
+  $('achBtn').onclick = pageAch;
+  $('histBtn').onclick = pageHist;
+  $('moreBtn').onclick = pageMore;
 
   window.addEventListener('error', (e) => {
+    if (!e.message) return;
     const box = document.createElement('div');
-    box.className = 'card';
-    box.innerHTML = `<div class="eyebrow" style="color:var(--red)">Erro</div><p>${esc(e.message)}</p>`;
-    document.querySelector('.wrap').prepend(box);
+    box.className = 'px'; box.id = 'err';
+    box.style.cssText = 'position:fixed;left:14px;right:14px;top:40%;padding:14px;z-index:30;color:var(--red)';
+    box.textContent = 'Erro: ' + e.message;
+    box.onclick = () => box.remove();
+    document.body.append(box);
   });
 
+  cleanup();
   renderHome();
+  if (store.get(SAFE, false)) initMap(); else $('modal').classList.add('on');
 })();
 
 </script>
